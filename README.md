@@ -43,7 +43,7 @@ Each teacher can use the free app. To share a seating plan, send the saved class
 
 Each copy is separate: changes made by one teacher do not automatically appear for the others. Agree who has the latest version before making changes.
 
-## Customize with an AI assistant
+## Customize the app with your own changes
 
 **Copy the whole prompt below, paste it into Microsoft 365 Copilot or another AI assistant, and press Enter.** You can start right here. You do not need to open the app, set up GitHub, or decide on a feature first.
 
