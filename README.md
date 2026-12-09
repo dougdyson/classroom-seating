@@ -58,6 +58,8 @@ Each copy is separate: changes made by one teacher do not automatically appear f
 
 ## Customize the app with your own changes
 
+You can make Tablemates feel more like your own classroom. Perhaps you would prefer different colours, larger names on the seating chart, a new table shape, or a feature that makes a daily task easier. An AI assistant can help you explore those ideas and guide you through changing your own copy of the app, even if you have never written code. You do not need a finished idea to get started—just a little curiosity about what would work better for you.
+
 **Copy the whole prompt below, paste it into Microsoft 365 Copilot or another AI assistant, and press Enter.** You can start right here. You do not need to open the app, set up GitHub, or decide on a feature first.
 
 The prompt asks the assistant to begin with one easy question about your classroom, help you work out what you want, and guide setup and changes one step at a time. If it cannot access or edit the project, the prompt asks it to explain what is needed and help you through it.
