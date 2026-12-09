@@ -33,14 +33,16 @@ The app starts with a pretend class so you can try it out. Choose **Room designe
 
 ### Keep it handy
 
-**Bookmark this guide** so you can find the instructions and future downloads again. Open [the Tablemates webpage](https://dougdyson.github.io/classroom-seating/) and press **Ctrl+D** on Windows or **Command+D** on a Mac, then save the bookmark.
+First move the extracted Tablemates folder somewhere you will keep it. Then choose either of these ways to open the app quickly:
 
-**Put the app on your desktop** for everyday use. First move the extracted Tablemates folder somewhere you will keep it, then make a shortcut to **Tablemates.html**:
+**Bookmark the app.** Open your downloaded **Tablemates.html** file in your browser. Press **Ctrl+D** on Windows or **Command+D** on a Mac, then save the bookmark. This bookmark opens the copy on your computer.
+
+**Or put the app on your desktop.** Make a shortcut to **Tablemates.html**:
 
 - **Windows:** Right-click **Tablemates.html** and choose **Show more options**, then **Send to**, then **Desktop (create shortcut)**. If **Send to** is already visible, start there.
 - **Mac:** Select **Tablemates.html** in Finder, choose **File > Make Alias**, then drag the new alias to your desktop. An alias is the Mac name for a shortcut.
 
-Next time, double-click that shortcut to open the app, then choose **Open class** to load your saved class. Keep the original app folder in place so the shortcut keeps working.
+Next time, use your bookmark or double-click the desktop shortcut, then choose **Open class** to load your saved class. Keep the original app folder in place so your bookmark or shortcut keeps working.
 
 ### Save your work
 
