@@ -5,3 +5,5 @@ node_modules/
 *.classroom.json
 !examples/*.classroom.json
 test-results/
+.pages-source/
+_site/

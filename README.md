@@ -1,55 +1,55 @@
 # Tablemates
 
-**A little room for everyone.** A free, offline classroom seating planner for teachers who work with real tables, real constraints, and last-minute changes.
+**A little room for everyone.** A free seating planner that helps you arrange your classroom, keep students apart when needed, and make quick changes during the day.
 
 ![Tablemates seating plan showing 22 fictional students at six tables, two empty chairs, and classroom landmarks.](docs/images/tablemates-seating-plan.png)
 
-*A sample class with 22 fictional students and two empty chairs. Arrange tables and individual seats to match your classroom.*
+*A sample class with 22 fictional students and two empty chairs. Make the tables and seats match your own room.*
 
 ## Download and use
 
-1. Open [the latest release](https://github.com/dougdyson/classroom-seating/releases/latest).
-2. Download **Tablemates-offline.zip** and extract it.
-3. Open **Tablemates.html** in a current browser on Windows or macOS. If double-click opens a text editor, use **Open with** and choose your browser.
+1. **[Download Tablemates for Windows or Mac](https://github.com/dougdyson/classroom-seating/releases/latest/download/Tablemates-offline.zip).**
+2. Open the downloaded ZIP file. On Windows, right-click it and choose **Extract All**. On a Mac, double-click it.
+3. Open **Tablemates.html** from the extracted folder. If it opens as text, right-click it, choose **Open with**, and select your web browser.
 
-No installation, account, API key, subscription, internet connection, or server is needed to use the downloaded app. Node.js is only for development. You can also download the source ZIP from GitHub and open `index.html`, keeping its `src/` folder beside it.
+Tablemates is free, with no account or subscription. After downloading it, you can use it without an internet connection. Your class information stays on your computer unless you choose to share a saved file.
 
-**Start with fictional students.** Use Room designer to arrange tables, seats, a whiteboard, a door, and a teacher's desk. Paste your roster and shuffle. Tap a student and then another seat to move or swap them; valid empty seats and valid swaps are highlighted. Dragging is also supported. Pin a student to keep their exact seat during ordinary shuffles.
+The app starts with a pretend class so you can try it out. Choose **Room designer** to arrange the furniture. Then choose **Seating**, paste your students' names, and click **Shuffle seats**. Click **Save class** before closing the app.
 
 ## Using Tablemates
 
-### Included in the MVP
+### What you can do
 
-- Manual moves and atomic swaps that validate both students.
-- Rectangle, round and oval tables; individual desks; movable seats; furniture sizing and rotation.
-- Room landmarks and named tables, visible empty chairs and student icons.
-- Paste/import names (plain text, TSV or CSV; first/last-name headers supported).
-- Keep two students at different tables and pin students to exact seats.
-- **New table for everyone:** each previously seated student moves to a different table from the arrangement immediately before the shuffle. This is not an all-time history of tables visited. Pins conflict with this option and must be removed explicitly.
-- Undo, print / browser Save as PDF, and portable class files for co-teachers.
-- A beginner customization prompt directly in this README and in the app’s Help.
+- **Make the room look like yours.** Add rectangular, round or oval tables, or individual desks. Move and resize them, position the chairs, and mark the door, whiteboard and teacher's desk.
+- **Add your class.** Paste a list of names, or import a list saved from a spreadsheet as a CSV file. You can rename students or add and remove them later.
+- **Move or swap students.** Select a student, then choose a highlighted seat. You can also drag them. The app checks the rules for both students before a swap.
+- **Keep students at different tables.** Choose pairs who should sit apart. This means separate tables, rather than just separate chairs at the same table.
+- **Keep a particular seat.** Pin a student to their seat to leave them in place when you shuffle the others.
+- **Give everyone a new table.** Turn on **New table for everyone** before shuffling. Each seated student moves away from their current table. Unpin students first; someone who must stay in one seat cannot also change tables.
+- **Undo a change or print a chart.** Use **Undo** to step back, or **Print chart** for paper or a PDF.
+- **Adapt the app.** The copy-and-paste prompt below helps you get started with an AI assistant, even if you have never changed an app before.
 
-### Saving and co-teaching
+If the app cannot find a seating plan that follows your rules, it explains the problem and keeps the current arrangement. It does not quietly ignore your rules. Check the chart before using or printing it.
 
-Click **Save class** to download a `.classroom.json` file containing the class name, roster, seating, layout, pins and rules. Click **Open class** to resume. Each co-teacher can use the same free app and open a copy of the file. **Copies do not synchronize.** Agree who owns the current version and use the school's approved sharing method. The app does not automatically retain work after closing; save before leaving. Browser unload warnings are a convenience, not a backup.
+### Save your work
 
-Class files contain student information. Store them in a school-approved location and remember that some device folders automatically sync to cloud storage. Never attach real class files to a public GitHub issue, commit, or AI chat. Only fictional examples belong in this repository.
+**Choose Save class before you close the app. It does not save automatically.** This downloads a class file with your room, students, seats and rules. Next time, open Tablemates and choose **Open class** to pick up where you left off.
 
-### Compatibility and limits
+Keep that file somewhere private and approved by your school. Some folders on your computer may automatically copy files to cloud storage. Use pretend names when asking an AI for help, and never post a real class file publicly.
 
-Designed for current desktop Chrome, Edge, Firefox, and Safari on Windows/macOS. Actual release checks and remaining device coverage are recorded in [docs/VALIDATION.md](docs/VALIDATION.md). Touch and tap-to-select interactions are included; physical iPad behavior and local-file opening must be validated before promising iPad distribution. No operating-system installer is required.
+### Share with a co-teacher
 
-This MVP supports up to 80 students, 20 tables (16 seats per table), and 30 landmarks. Names can repeat; add an initial so people can tell students apart. Layout positions are approximate, not to scale; keep seats and labels within the room and avoid overlap. Rules operate at table level; seat adjacency is not yet modeled. There is no attendance, student photo storage, cloud sync, calendar, historical table-rotation balancing, or school-system integration.
+Each teacher can use the free app. To share a seating plan, send the saved class file using your school's approved method. Your colleague opens it with **Open class**.
 
-The bounded constraint solver never applies a partial or failed shuffle. It distinguishes a proved impossible arrangement from a search limit. New keep-apart rules can create a visible draft conflict; shuffle or change seating before using the plan. Manual moves do not silently override pins or rules. On a failed swap, choose another destination, unseat an unpinned student, or deliberately edit the relevant rule. Printing warns about unseated students or rule conflicts.
+Each copy is separate: changes made by one teacher do not automatically appear for the others. Agree who has the latest version before making changes.
 
 ## Customize with an AI assistant
 
 **Copy the whole prompt below, paste it into Microsoft 365 Copilot or another AI assistant, and press Enter.** You can start right here. You do not need to open the app, set up GitHub, or decide on a feature first.
 
-The assistant will begin with one easy question about your classroom, help you work out what you want, and guide setup and changes one step at a time. If it cannot access or edit the project, the prompt asks it to explain what is needed and help you through it.
+The prompt asks the assistant to begin with one easy question about your classroom, help you work out what you want, and guide setup and changes one step at a time. If it cannot access or edit the project, the prompt asks it to explain what is needed and help you through it.
 
-Keep an unchanged copy of the app as a backup, and use fictional students while customizing. Never paste a real class file or student information into an AI chat. A small first change, such as a table colour or an extra room landmark, is a useful way to learn. The assistant should help you try the result and explain how to undo the change.
+Keep an unchanged copy of the app as a backup, and use pretend names while trying changes. Never paste a real class file or student information into an AI chat. A small first change, such as a table colour or an extra label in the room, is a useful way to learn. The assistant should help you try the result and explain how to undo the change.
 
 ```text
 You are helping a non-technical teacher customize Tablemates for the first time. Act as a patient teacher and coding assistant. I have pasted this prompt unchanged: do not expect me to prepare a feature request or know technical terms.
@@ -70,6 +70,19 @@ Help me try the result in my browser with fictional data, check the downloadable
 
 ## Develop
 
+This section is for people working on the code, or for your AI assistant. You do not need these tools or steps to use Tablemates.
+
+### Compatibility and limits
+
+Designed for current desktop Chrome, Edge, Firefox, and Safari on Windows/macOS. Actual release checks and remaining device coverage are recorded in [docs/VALIDATION.md](docs/VALIDATION.md). Touch and tap-to-select interactions are included; physical iPad behavior and local-file opening must be validated before promising iPad distribution. No operating-system installer is required.
+
+This MVP supports up to 80 students, 20 tables (16 seats per table), and 30 landmarks. Names can repeat; add an initial so people can tell students apart. Layout positions are approximate, not to scale; keep seats and labels within the room and avoid overlap. Rules operate at table level; seat adjacency is not yet modeled. There is no attendance, student photo storage, cloud sync, calendar, historical table-rotation balancing, or school-system integration.
+
+The bounded constraint solver never applies a partial or failed shuffle. It distinguishes a proved impossible arrangement from a search limit. New keep-apart rules can create a visible draft conflict; shuffle or change seating before using the plan. Manual moves do not silently override pins or rules. On a failed swap, choose another destination, unseat an unpinned student, or deliberately edit the relevant rule. Printing warns about unseated students or rule conflicts.
+
+
+### Working on the code
+
 Use Node.js 20 or later. There are **no npm dependencies** and no `npm install` step.
 
 ```sh
@@ -78,6 +91,8 @@ npm run check
 npm run build
 npm start
 ```
+
+You can also download the source ZIP from GitHub and open `index.html`, keeping its `src/` folder beside it.
 
 The optional development preview prints `http://127.0.0.1:4173`. Production use is simply opening `dist/Tablemates.html`; no preview server is needed. The build bundles the same source into a single HTML artifact. Don't edit the generated artifact directly.
 
@@ -91,6 +106,10 @@ The optional development preview prints `http://127.0.0.1:4173`. Production use 
 | `scripts/build.mjs` | Offline single-file packaging |
 
 See [requirements](docs/REQUIREMENTS.md) and [agent instructions](AGENTS.md) before changing behavior. Contributions should include fictional reproduction data and describe tests actually performed.
+
+### Website publishing
+
+The teacher webpage is generated from this README, so wording and screenshots stay in one place. `python3 scripts/prepare-pages.py` prepares the Jekyll source in `.pages-source/`; the Pages workflow builds and publishes it. The webpage contains instructions and download links. Classroom data is used only in the downloaded app.
 
 ## License
 

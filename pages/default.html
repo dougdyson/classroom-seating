@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A free classroom seating planner for teachers. Download, arrange your room, and keep your class files on your computer.">
+  <title>Tablemates — a little room for everyone</title>
+  <style>
+    :root { color-scheme: light; font: 18px/1.65 system-ui, sans-serif; color: #19313f; background: #f2f7f8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1120px; margin: 32px auto; padding: 40px 56px; background: white; border: 1px solid #d8e4e8; border-radius: 20px; }
+    h1 { font-size: clamp(2.4rem, 6vw, 3.4rem); letter-spacing: -.05em; line-height: 1.1; margin-top: 0; }
+    h2 { margin-top: 2.4rem; padding-top: 1rem; border-top: 1px solid #d8e4e8; line-height: 1.3; }
+    h3 { margin-top: 1.7rem; line-height: 1.35; }
+    a { color: #116e65; text-underline-offset: .18em; overflow-wrap: anywhere; }
+    a:hover { color: #08473f; }
+    a:focus-visible, button:focus-visible { outline: 3px solid #c26e13; outline-offset: 4px; }
+    img { display: block; width: 100%; height: auto; border: 1px solid #d8e4e8; border-radius: 10px; }
+    li { margin: .7rem 0; }
+    code { font-size: .9em; overflow-wrap: anywhere; }
+    pre { padding: 20px; background: #eef5f5; border: 1px solid #c9dedd; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    pre code { font-size: .85rem; }
+    .prompt { max-height: 24rem; overflow-y: auto; }
+    button, a[href$="Tablemates-offline.zip"] { display: inline-block; font: inherit; font-weight: 650; color: white; background: #166c64; border: 0; border-radius: 8px; padding: .65rem 1rem; text-decoration: none; cursor: pointer; }
+    button:hover, a[href$="Tablemates-offline.zip"]:hover { color: white; background: #0e514b; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: .6rem; text-align: left; border-bottom: 1px solid #d8e4e8; overflow-wrap: anywhere; }
+    footer { max-width: 1120px; margin: 0 auto 32px; padding: 0 24px; font-size: .85rem; }
+    @media(max-width: 700px) { main { margin: 0; border: 0; border-radius: 0; padding: 28px 20px; } footer { padding: 24px 20px; } }
+  </style>
+</head>
+<body>
+  <main>{{ content }}</main>
+  <footer><a href="https://github.com/dougdyson/classroom-seating">Source code on GitHub</a> · Free and open source under Apache 2.0.</footer>
+  <script>
+    // The instructions remain readable and selectable if JavaScript is unavailable.
+    const promptCode = [...document.querySelectorAll('pre code')].find(el => el.textContent.startsWith('You are helping a non-technical teacher'));
+    if (promptCode) {
+      const pre = promptCode.closest('pre');
+      pre.classList.add('prompt');
+      pre.tabIndex = 0;
+      pre.setAttribute('aria-label', 'Customization prompt');
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.textContent = 'Copy customization prompt';
+      const status = document.createElement('p');
+      status.setAttribute('role', 'status');
+      pre.before(copy, status);
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(promptCode.textContent.trim());
+          status.textContent = 'Copied. Paste it into your AI assistant and press Enter.';
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(promptCode);
+          const selection = window.getSelection();
+          selection.removeAllRanges(); selection.addRange(range);
+          status.textContent = 'The prompt is selected. Press Ctrl+C on Windows or Command+C on Mac to copy it.';
+        }
+      };
+    }
+  </script>
+</body>
+</html>
