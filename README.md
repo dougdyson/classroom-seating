@@ -2,9 +2,24 @@
 
 **A little room for everyone.** A free seating planner that helps you arrange your classroom, keep students apart when needed, and make quick changes during the day.
 
+**[Download for Windows or Mac](https://github.com/dougdyson/classroom-seating/releases/latest/download/Tablemates-offline.zip)**
+
 ![Tablemates seating plan showing 22 fictional students at six tables, two empty chairs, and classroom landmarks.](docs/images/tablemates-seating-plan.png)
 
 *A sample class with 22 fictional students and two empty chairs. Make the tables and seats match your own room.*
+
+## What you can do
+
+- **Make the room look like yours.** Add rectangular, round or oval tables, or individual desks. Move and resize them, position the chairs, and mark the door, whiteboard and teacher's desk.
+- **Add your class.** Paste a list of names, or import a list saved from a spreadsheet as a CSV file. You can rename students or add and remove them later.
+- **Move or swap students.** Select a student, then choose a highlighted seat. You can also drag them. The app checks the rules for both students before a swap.
+- **Keep students at different tables.** Choose pairs who should sit apart. This means separate tables, rather than just separate chairs at the same table.
+- **Keep a particular seat.** Pin a student to their seat to leave them in place when you shuffle the others.
+- **Give everyone a new table.** Turn on **New table for everyone** before shuffling. Each seated student moves away from their current table. Unpin students first; someone who must stay in one seat cannot also change tables.
+- **Undo a change or print a chart.** Use **Undo** to step back, or **Print chart** for paper or a PDF.
+- **Adapt the app.** The copy-and-paste prompt below helps you get started with an AI assistant, even if you have never changed an app before.
+
+If the app cannot find a seating plan that follows your rules, it explains the problem and keeps the current arrangement. It does not quietly ignore your rules. Check the chart before using or printing it.
 
 ## Download and use
 
@@ -26,21 +41,6 @@ The app starts with a pretend class so you can try it out. Choose **Room designe
 - **Mac:** Select **Tablemates.html** in Finder, choose **File > Make Alias**, then drag the new alias to your desktop. An alias is the Mac name for a shortcut.
 
 Next time, double-click that shortcut to open the app, then choose **Open class** to load your saved class. Keep the original app folder in place so the shortcut keeps working.
-
-## Using Tablemates
-
-### What you can do
-
-- **Make the room look like yours.** Add rectangular, round or oval tables, or individual desks. Move and resize them, position the chairs, and mark the door, whiteboard and teacher's desk.
-- **Add your class.** Paste a list of names, or import a list saved from a spreadsheet as a CSV file. You can rename students or add and remove them later.
-- **Move or swap students.** Select a student, then choose a highlighted seat. You can also drag them. The app checks the rules for both students before a swap.
-- **Keep students at different tables.** Choose pairs who should sit apart. This means separate tables, rather than just separate chairs at the same table.
-- **Keep a particular seat.** Pin a student to their seat to leave them in place when you shuffle the others.
-- **Give everyone a new table.** Turn on **New table for everyone** before shuffling. Each seated student moves away from their current table. Unpin students first; someone who must stay in one seat cannot also change tables.
-- **Undo a change or print a chart.** Use **Undo** to step back, or **Print chart** for paper or a PDF.
-- **Adapt the app.** The copy-and-paste prompt below helps you get started with an AI assistant, even if you have never changed an app before.
-
-If the app cannot find a seating plan that follows your rules, it explains the problem and keeps the current arrangement. It does not quietly ignore your rules. Check the chart before using or printing it.
 
 ### Save your work
 
