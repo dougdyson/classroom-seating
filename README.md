@@ -67,4 +67,4 @@ See [requirements](docs/REQUIREMENTS.md) and [agent instructions](AGENTS.md) bef
 
 ## License
 
-Copyright 2026 Doug Dyson. Licensed under the **Apache License, Version 2.0**. See [LICENSE](LICENSE). The source, examples, documentation, and our distributable app use this license. Tablemates is an independent project; it does not contain Shuffle Buddy source code or assets.
+Copyright 2026 Doug Dyson. Licensed under the **Apache License, Version 2.0**. See [LICENSE](LICENSE). The source, examples, documentation, and our distributable app use this license. Tablemates is an independent project.
