@@ -1,0 +1,337 @@
+{
+  "format": "tablemates",
+  "version": 1,
+  "name": "Our classroom",
+  "students": [
+    {
+      "id": "student-2227e3b8-c008-408d-9c8b-87cf79021de7",
+      "name": "Alex"
+    },
+    {
+      "id": "student-63b5189e-cb8e-4c20-8846-15e161615694",
+      "name": "Amara"
+    },
+    {
+      "id": "student-978ea704-372a-41c6-8083-a312539083ae",
+      "name": "Ben"
+    },
+    {
+      "id": "student-dad38068-7c20-44e3-a06b-7dbcbb292634",
+      "name": "Chloe"
+    },
+    {
+      "id": "student-ee1439ff-583f-4b0f-890e-d196beef6295",
+      "name": "Dev"
+    },
+    {
+      "id": "student-80eda4ed-cb32-409a-980b-50aa6c0c1a6f",
+      "name": "Elena"
+    },
+    {
+      "id": "student-368830a7-e460-4234-a38d-da8f30acaaf5",
+      "name": "Finn"
+    },
+    {
+      "id": "student-d254e501-39a7-44a6-9bb4-273b838c8f91",
+      "name": "Grace"
+    },
+    {
+      "id": "student-cf92f3f8-4bd6-4fd4-86f9-5b29d78f59ee",
+      "name": "Harper"
+    },
+    {
+      "id": "student-157bb050-7b51-44ee-b93e-742b581796a4",
+      "name": "Isla"
+    },
+    {
+      "id": "student-256de484-3677-49e4-adcb-81f134cafc63",
+      "name": "Jules"
+    },
+    {
+      "id": "student-ab17de4d-5de8-4ae8-b128-f0def8485799",
+      "name": "Kai"
+    },
+    {
+      "id": "student-6be50fc7-dacf-4c6f-811e-b5b84da2a147",
+      "name": "Leo"
+    },
+    {
+      "id": "student-b984f36a-b23c-4c43-9d3f-5dc508c349eb",
+      "name": "Maya"
+    },
+    {
+      "id": "student-45948966-7a6e-4050-be0c-aa4cd83b0d73",
+      "name": "Noah"
+    },
+    {
+      "id": "student-33c65c66-b392-4c26-8175-36dd8237cefa",
+      "name": "Olive"
+    },
+    {
+      "id": "student-1477722b-a4bb-44d2-a88e-e035e5af9068",
+      "name": "Priya"
+    },
+    {
+      "id": "student-c4f5d1e3-abbd-4c37-8ee2-54e44f0e9195",
+      "name": "Quinn"
+    },
+    {
+      "id": "student-aa5326f0-c52a-419d-a9c9-3dcb2baec8ac",
+      "name": "Rory"
+    },
+    {
+      "id": "student-0f989ce6-fd00-4139-aa15-c1c20cd538e4",
+      "name": "Sam"
+    }
+  ],
+  "tables": [
+    {
+      "id": "table-902fff54-5124-4431-b88c-4e3d14960086",
+      "label": "Willow",
+      "x": 210,
+      "y": 235,
+      "w": 235,
+      "h": 105,
+      "angle": 0,
+      "shape": "rectangle",
+      "seats": [
+        {
+          "id": "seat-accd71e8-a404-4366-8f58-00adf4c9cee2",
+          "rx": -0.72,
+          "ry": -1
+        },
+        {
+          "id": "seat-fc04c07b-76bb-4f99-9107-6e18cc2e4040",
+          "rx": 0.72,
+          "ry": -1
+        },
+        {
+          "id": "seat-f9a46a94-4d1d-4e7d-b121-98b4cd8ec98c",
+          "rx": -0.72,
+          "ry": 1
+        },
+        {
+          "id": "seat-dc2ba394-4dc8-4af3-a88c-b7e55bfcce1c",
+          "rx": 0.72,
+          "ry": 1
+        }
+      ]
+    },
+    {
+      "id": "table-63bfd00f-a661-465c-8146-05908a99ca3d",
+      "label": "Maple",
+      "x": 600,
+      "y": 235,
+      "w": 175,
+      "h": 175,
+      "angle": 0,
+      "shape": "round",
+      "seats": [
+        {
+          "id": "seat-15b6d2dd-10d1-4f56-ae39-2978c702b809",
+          "rx": 6.123233995736766e-17,
+          "ry": -1
+        },
+        {
+          "id": "seat-35f9e790-a9c1-4f6a-9394-e1fc33a63150",
+          "rx": 1,
+          "ry": 0
+        },
+        {
+          "id": "seat-4751e5af-ad9d-4d64-adaf-a0b0da98e028",
+          "rx": 6.123233995736766e-17,
+          "ry": 1
+        },
+        {
+          "id": "seat-eb1bf200-0fa2-43f9-88ff-783e4cfb0454",
+          "rx": -1,
+          "ry": 1.2246467991473532e-16
+        }
+      ]
+    },
+    {
+      "id": "table-a2f4f249-e509-4f0c-8442-aed2654c1ed1",
+      "label": "Cedar",
+      "x": 990,
+      "y": 235,
+      "w": 235,
+      "h": 105,
+      "angle": 0,
+      "shape": "rectangle",
+      "seats": [
+        {
+          "id": "seat-6b552336-19f3-4520-b463-0fbf56351fdb",
+          "rx": -0.72,
+          "ry": -1
+        },
+        {
+          "id": "seat-6c4869a6-81ea-460d-a43e-b3c984917177",
+          "rx": 0.72,
+          "ry": -1
+        },
+        {
+          "id": "seat-2d683d50-deac-49b6-b7ed-4751707ac538",
+          "rx": -0.72,
+          "ry": 1
+        },
+        {
+          "id": "seat-85e9c27e-4d7e-42ad-9391-91bbb16e94e2",
+          "rx": 0.72,
+          "ry": 1
+        }
+      ]
+    },
+    {
+      "id": "table-a91deba5-fa7b-41cb-a2ad-07bfd313425b",
+      "label": "Birch",
+      "x": 210,
+      "y": 590,
+      "w": 235,
+      "h": 175,
+      "angle": 0,
+      "shape": "oval",
+      "seats": [
+        {
+          "id": "seat-4a705477-36b5-41cc-9f06-5ec1ceb8a84c",
+          "rx": 6.123233995736766e-17,
+          "ry": -1
+        },
+        {
+          "id": "seat-e4224d67-c2e3-4859-9ed1-2c9a4c0d081b",
+          "rx": 1,
+          "ry": 0
+        },
+        {
+          "id": "seat-8c326e05-daee-4762-8dda-b480db609a1f",
+          "rx": 6.123233995736766e-17,
+          "ry": 1
+        },
+        {
+          "id": "seat-426a9107-e29f-44c4-a532-18724803b32d",
+          "rx": -1,
+          "ry": 1.2246467991473532e-16
+        }
+      ]
+    },
+    {
+      "id": "table-2c3466a7-efe5-45e4-a4a9-52fc919adbfb",
+      "label": "Oak",
+      "x": 600,
+      "y": 590,
+      "w": 235,
+      "h": 105,
+      "angle": 0,
+      "shape": "rectangle",
+      "seats": [
+        {
+          "id": "seat-91bcb2f6-2168-4c07-9827-18dfe54e2cef",
+          "rx": -0.72,
+          "ry": -1
+        },
+        {
+          "id": "seat-4f4855a3-a961-43a6-a3f3-a216acd4e28f",
+          "rx": 0.72,
+          "ry": -1
+        },
+        {
+          "id": "seat-a90fd204-45f6-48f7-857c-03d21f6dc375",
+          "rx": -0.72,
+          "ry": 1
+        },
+        {
+          "id": "seat-c75513b4-18de-4f6f-a087-69189369a7c7",
+          "rx": 0.72,
+          "ry": 1
+        }
+      ]
+    },
+    {
+      "id": "table-4b1bff64-9568-4194-a57a-c15563fa5834",
+      "label": "Aspen",
+      "x": 990,
+      "y": 590,
+      "w": 175,
+      "h": 175,
+      "angle": 0,
+      "shape": "round",
+      "seats": [
+        {
+          "id": "seat-2012d2b8-77ec-4249-b899-f16d974ce85e",
+          "rx": 6.123233995736766e-17,
+          "ry": -1
+        },
+        {
+          "id": "seat-1e836409-fbac-4849-8d13-88dba80c5495",
+          "rx": 1,
+          "ry": 0
+        },
+        {
+          "id": "seat-fb9707cd-28b0-400e-8ecd-0fc7796394b9",
+          "rx": 6.123233995736766e-17,
+          "ry": 1
+        },
+        {
+          "id": "seat-8e66c786-e194-4ae8-9442-f807b84fe4d7",
+          "rx": -1,
+          "ry": 1.2246467991473532e-16
+        }
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "mark-58a9af0e-854f-4391-ba57-9197d4513820",
+      "label": "WHITEBOARD",
+      "kind": "board",
+      "x": 600,
+      "y": 38,
+      "w": 300,
+      "h": 34,
+      "angle": 0
+    },
+    {
+      "id": "mark-926f7f6f-148d-4743-b936-f3d2faa5ff1b",
+      "label": "DOOR",
+      "kind": "door",
+      "x": 40,
+      "y": 415,
+      "w": 45,
+      "h": 90,
+      "angle": 0
+    },
+    {
+      "id": "mark-84b434a1-b56b-45bd-97bb-0f3a61663638",
+      "label": "TEACHER",
+      "kind": "desk",
+      "x": 1025,
+      "y": 790,
+      "w": 170,
+      "h": 55,
+      "angle": 0
+    }
+  ],
+  "assignments": {
+    "seat-accd71e8-a404-4366-8f58-00adf4c9cee2": "student-2227e3b8-c008-408d-9c8b-87cf79021de7",
+    "seat-fc04c07b-76bb-4f99-9107-6e18cc2e4040": "student-63b5189e-cb8e-4c20-8846-15e161615694",
+    "seat-f9a46a94-4d1d-4e7d-b121-98b4cd8ec98c": "student-978ea704-372a-41c6-8083-a312539083ae",
+    "seat-dc2ba394-4dc8-4af3-a88c-b7e55bfcce1c": "student-dad38068-7c20-44e3-a06b-7dbcbb292634",
+    "seat-15b6d2dd-10d1-4f56-ae39-2978c702b809": "student-ee1439ff-583f-4b0f-890e-d196beef6295",
+    "seat-35f9e790-a9c1-4f6a-9394-e1fc33a63150": "student-80eda4ed-cb32-409a-980b-50aa6c0c1a6f",
+    "seat-4751e5af-ad9d-4d64-adaf-a0b0da98e028": "student-368830a7-e460-4234-a38d-da8f30acaaf5",
+    "seat-eb1bf200-0fa2-43f9-88ff-783e4cfb0454": "student-d254e501-39a7-44a6-9bb4-273b838c8f91",
+    "seat-6b552336-19f3-4520-b463-0fbf56351fdb": "student-cf92f3f8-4bd6-4fd4-86f9-5b29d78f59ee",
+    "seat-6c4869a6-81ea-460d-a43e-b3c984917177": "student-157bb050-7b51-44ee-b93e-742b581796a4",
+    "seat-2d683d50-deac-49b6-b7ed-4751707ac538": "student-256de484-3677-49e4-adcb-81f134cafc63",
+    "seat-85e9c27e-4d7e-42ad-9391-91bbb16e94e2": "student-ab17de4d-5de8-4ae8-b128-f0def8485799",
+    "seat-4a705477-36b5-41cc-9f06-5ec1ceb8a84c": "student-6be50fc7-dacf-4c6f-811e-b5b84da2a147",
+    "seat-e4224d67-c2e3-4859-9ed1-2c9a4c0d081b": "student-b984f36a-b23c-4c43-9d3f-5dc508c349eb",
+    "seat-8c326e05-daee-4762-8dda-b480db609a1f": "student-45948966-7a6e-4050-be0c-aa4cd83b0d73",
+    "seat-426a9107-e29f-44c4-a532-18724803b32d": "student-33c65c66-b392-4c26-8175-36dd8237cefa",
+    "seat-91bcb2f6-2168-4c07-9827-18dfe54e2cef": "student-1477722b-a4bb-44d2-a88e-e035e5af9068",
+    "seat-4f4855a3-a961-43a6-a3f3-a216acd4e28f": "student-c4f5d1e3-abbd-4c37-8ee2-54e44f0e9195",
+    "seat-a90fd204-45f6-48f7-857c-03d21f6dc375": "student-aa5326f0-c52a-419d-a9c9-3dcb2baec8ac",
+    "seat-c75513b4-18de-4f6f-a087-69189369a7c7": "student-0f989ce6-fd00-4139-aa15-c1c20cd538e4"
+  },
+  "pinned": [],
+  "apart": []
+}

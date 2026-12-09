@@ -1,0 +1,30 @@
+TABLEMATES — START HERE
+
+1. Extract the ZIP. Open Tablemates.html in a browser on Windows or Mac.
+   If it opens as text, choose Open with and select Chrome, Edge, Firefox or Safari.
+2. The first room uses fictional students. Try selecting a student and then
+   another seat. A green + means a move; blue swap arrows mean a valid swap.
+3. Choose New class to begin your own room, or adapt the example.
+4. Room designer: add/drag tables and landmarks. Select a table to change its
+   size, shape, label, and rotation. Select or drag its individual seats.
+5. Seating: paste names or import CSV, set keep-apart rules, and Shuffle seats.
+6. Save class downloads your private class file. Open class restores it.
+   Nothing is automatically retained after closing. Save before leaving.
+7. Share a saved class file with a co-teacher only through your school's approved
+   method. Files contain student names and rules. Copies do not sync.
+8. Print chart opens your browser print dialog; choose paper or Save as PDF.
+
+NEW TABLE FOR EVERYONE means a different table from the current plan before each
+shuffle. Unpin students to enable this requirement. If it cannot work, the app
+explains the problem and keeps the existing arrangement.
+
+Want to customize? Help & customize contains one complete prompt. Copy it unchanged
+into Microsoft 365 Copilot or another AI assistant and press Enter. It will ask
+about your classroom first. Use fictional students while working with an AI.
+
+No account, subscription, server, internet connection, or attendance tracking.
+Touch interaction is included; check your iPad/browser's local-file support before
+depending on it. A school-managed device may restrict opening downloaded HTML.
+
+Source, documentation and updates: https://github.com/dougdyson/classroom-seating
+Copyright 2026 Doug Dyson. Apache License 2.0; see LICENSE.txt.

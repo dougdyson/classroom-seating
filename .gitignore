@@ -1,0 +1,7 @@
+dist/
+.DS_Store
+node_modules/
+.codebase-memory/
+*.classroom.json
+!examples/*.classroom.json
+test-results/
