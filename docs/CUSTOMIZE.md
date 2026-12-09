@@ -1,6 +1,6 @@
 # Your first customization
 
-You can start without knowing what feature to ask for. In the app, open **Help & customize**, copy the full prompt and paste it into your existing Microsoft 365 Copilot or another assistant. Press Enter. The assistant is instructed to ask about your classroom one question at a time, help you discover the requirements, and confirm the change before implementing it.
+The [README contains the complete copy-and-paste prompt](../README.md#customize-with-an-ai-assistant), ready to use without opening the app. Paste it unchanged into Microsoft 365 Copilot or another assistant and press Enter. You can start without knowing what feature to ask for. The assistant is instructed to ask about your classroom one question at a time, help you discover the requirements, and confirm the change before implementing it.
 
 Keep one downloaded app unchanged as a backup. Work with fictional students. Never share your real `.classroom.json` file with an AI or public repository.
 
