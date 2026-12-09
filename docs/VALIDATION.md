@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.3.3 — student list scroll cue
+
+All 25 core tests, syntax checks and standalone build pass. Chromium checks against source and built HTML via localhost passed: partial next row, clickable More students chevron, hiding the cue at the bottom and for short lists, restoring it after scrolling up or adding students, preserving scroll position when selecting a student, keyboard scrolling, narrow viewport and switching workspace modes. The desktop sidebar was visually inspected. This UI change has not been checked on physical touch hardware or in Safari/Windows browsers.
+
 ## Version 0.3.1 — landmark resizing
 
 All 25 core tests pass, including resizing and round-trip validation for every landmark kind at multiple rotations. Syntax checks and the standalone build pass. Chromium checks against source and built HTML via localhost passed whiteboard, door, teacher desk and label dragging; rotated labels; Undo; keyboard resizing; save/reopen; and hiding handles in Seating mode and print. Physical touch hardware and Safari/Windows browser interactions remain untested for handles.
