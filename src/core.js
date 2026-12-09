@@ -30,7 +30,7 @@
     seatList(state).forEach((s, i) => { if (students[i]) state.assignments[s.id] = students[i].id; });
     return state;
   }
-  function placementErrors(state, assignments = state.assignments, { complete = false } = {}) {
+  function placementErrors(state, assignments = state.assignments, { complete = false, ignoreKeepApart = false } = {}) {
     const errors = [], seats = new Map(seatList(state).map(s => [s.id, s])), names = new Map(state.students.map(s => [s.id, s.name]));
     const locations = new Map();
     for (const [seatId, studentId] of Object.entries(assignments)) {
@@ -38,11 +38,11 @@
       if (locations.has(studentId)) errors.push(`${names.get(studentId)} has more than one seat.`);
       locations.set(studentId, seats.get(seatId).tableId);
     }
-    for (const [a, b] of state.apart) if (locations.has(a) && locations.get(a) === locations.get(b)) errors.push(`${names.get(a)} and ${names.get(b)} need different tables.`);
+    if (!ignoreKeepApart) for (const [a, b] of state.apart) if (locations.has(a) && locations.get(a) === locations.get(b)) errors.push(`${names.get(a)} and ${names.get(b)} need different tables.`);
     if (complete && locations.size !== state.students.length) errors.push('Some students do not have a seat.');
     return errors;
   }
-  function move(state, studentId, targetId) {
+  function move(state, studentId, targetId, { overrideKeepApart = false } = {}) {
     const seats = seatList(state);
     if (!state.students.some(s => s.id === studentId) || !seats.some(s => s.id === targetId)) return { ok: false, reason: 'Choose a student and an existing seat.' };
     const from = studentSeat(state, studentId), other = state.assignments[targetId];
@@ -54,8 +54,11 @@
     if (from) delete assignments[from];
     assignments[targetId] = studentId;
     if (other) assignments[from] = other;
-    const errors = placementErrors(state, assignments);
-    return errors.length ? { ok: false, reason: errors[0] } : { ok: true, assignments, swap: !!other };
+    const errors = placementErrors(state, assignments, { ignoreKeepApart: true });
+    if (errors.length) return { ok: false, reason: errors[0] };
+    const conflicts = placementErrors(state, assignments);
+    if (conflicts.length && !overrideKeepApart) return { ok: false, reason: conflicts[0], requiresOverride: true, conflicts, swap: !!other };
+    return { ok: true, assignments, swap: !!other, conflicts };
   }
   function shuffle(state, { newTable = false, maxNodes = 160000, random = Math.random } = {}) {
     const seats = seatList(state), byId = new Map(seats.map(s => [s.id, s]));

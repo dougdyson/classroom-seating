@@ -33,3 +33,72 @@ test('random small problems agree with a brute-force table assignment oracle',()
     assert.equal(C.shuffle(s,{newTable:rotate,random:rand}).ok,brute(0),`trial ${trial}`);
   }
 });
+
+test('keep-apart override is explicit, reports both sides of a swap, and keeps rules', () => {
+  const s = small([2,2], ['A','B','C','D']);
+  s.apart = [['student-0','student-3'], ['student-2','student-1']];
+  const before = C.clone(s), target = C.studentSeat(s, 'student-2');
+  const preview = C.move(s, 'student-0', target);
+  assert.equal(preview.ok, false);
+  assert.equal(preview.requiresOverride, true);
+  assert.equal(preview.conflicts.length, 2);
+  assert.equal(preview.assignments, undefined);
+  assert.deepEqual(s, before);
+  const result = C.move(s, 'student-0', target, {overrideKeepApart:true});
+  assert.equal(result.ok, true);
+  assert.equal(result.swap, true);
+  assert.deepEqual(result.conflicts, preview.conflicts);
+  assert.equal(new Set(Object.values(result.assignments)).size, 4);
+  assert.deepEqual(s, before);
+  s.assignments = result.assignments;
+  const restored = C.validate(JSON.parse(JSON.stringify(s)));
+  assert.deepEqual(restored.apart, before.apart);
+  assert.equal(C.placementErrors(restored).length, 2);
+  const shuffled = C.shuffle(restored, {random:seeded(2)});
+  assert.equal(shuffled.ok, true);
+  assert.deepEqual(C.placementErrors(restored, shuffled.assignments), []);
+});
+test('empty-seat and unseated placements can be confirmed without deleting keep-apart rules', () => {
+  const s = small([2,2], ['A','B']);
+  s.apart = [['student-0','student-1']];
+  const destination = C.seatList(s)[2].id;
+  s.assignments = C.move(s, 'student-1', destination).assignments;
+  const target = C.seatList(s)[3].id;
+  for (const unseated of [false, true]) {
+    const copy = C.clone(s);
+    if (unseated) delete copy.assignments[C.studentSeat(copy, 'student-0')];
+    assert.equal(C.move(copy, 'student-0', target).requiresOverride, true);
+    const result = C.move(copy, 'student-0', target, {overrideKeepApart:true});
+    assert.equal(result.ok, true);
+    assert.equal(result.swap, false);
+    assert.equal(result.conflicts.length, 1);
+    assert.equal(Object.values(result.assignments).filter(id => id === 'student-0').length, 1);
+  }
+});
+test('keep-apart override cannot bypass pins, missing IDs, occupied unseated targets, or invalid assignments', () => {
+  const s = small([2,2], ['A','B','C','D']);
+  const a = C.studentSeat(s, 'student-0'), c = C.studentSeat(s, 'student-2');
+  s.pinned = ['student-0'];
+  for (const [student, target] of [['student-0',c], ['student-2',a], ['missing-student',c], ['student-2','missing-seat']]) {
+    const result = C.move(s, student, target, {overrideKeepApart:true});
+    assert.equal(result.ok, false);
+    assert.equal(result.requiresOverride, undefined);
+  }
+  s.pinned = [];
+  delete s.assignments[a];
+  assert.equal(C.move(s, 'student-0', c, {overrideKeepApart:true}).ok, false);
+  s.assignments[a] = 'student-1'; // Duplicate assignment cannot become an override.
+  assert.equal(C.move(s, 'student-2', C.studentSeat(s, 'student-3'), {overrideKeepApart:true}).ok, false);
+});
+test('existing conflicts can be repaired one move at a time without losing remaining rules', () => {
+  const s = small([2,2,2], ['A','B','C','D']);
+  s.apart = [['student-0','student-1'], ['student-2','student-3']];
+  const first = C.move(s, 'student-0', C.seatList(s)[4].id, {overrideKeepApart:true});
+  assert.equal(first.ok, true);
+  assert.equal(first.conflicts.length, 1);
+  s.assignments = first.assignments;
+  const second = C.move(s, 'student-2', C.seatList(s)[5].id);
+  assert.equal(second.ok, true);
+  assert.deepEqual(second.conflicts, []);
+  assert.equal(s.apart.length, 2);
+});

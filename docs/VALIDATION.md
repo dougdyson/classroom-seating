@@ -1,5 +1,15 @@
 # Release validation
 
+## Version 0.2.0 — teacher-confirmed keep-apart exceptions
+
+Checked 9 December 2026 with fictional students. All 21 core tests pass, including explicit overrides, both sides of a swap, empty and unseated placements, retained rules after save/reopen, shuffle enforcement, incremental conflict repair, and rejection of pin/identity/assignment violations. Syntax checks and standalone build pass.
+
+Automated Chromium checks against both source and built HTML via a temporary localhost server passed: amber destinations; Cancel and Escape leave seating unchanged; keyboard opens confirmation; both swap conflicts are listed; explicit confirmation changes seating; Undo restores the plan; save/reopen retains conflicts and rules; warnings remain visible in Room designer; subsequent shuffle respects saved rules. The built app also passed empty-seat confirmation, mouse-drag confirmation, and warning visibility under print media.
+
+This browser tool blocks direct `file:` navigation, so these new interaction checks used localhost. No runtime server or dependency was added to the app. The earlier direct-file Chrome/Safari checks below remain the baseline; this new dialog has not been interactively checked on Windows, Safari, or physical touch hardware.
+
+## Version 0.1.0 baseline
+
 Version 0.1.0, checked 9 December 2026. All examples and manual checks used fictional students.
 
 ## Automated checks

@@ -12,8 +12,8 @@
 
 - **Make the room look like yours.** Add rectangular, round or oval tables, or individual desks. Move and resize them, position the chairs, and mark the door, whiteboard and teacher's desk.
 - **Add your class.** Paste a list of names, or import a list saved from a spreadsheet as a CSV file. You can rename students or add and remove them later.
-- **Move or swap students.** Select a student, then choose a highlighted seat. You can also drag them. The app checks the rules for both students before a swap.
-- **Keep students at different tables.** Choose pairs who should sit apart. This means separate tables, rather than just separate chairs at the same table.
+- **Move or swap students.** Select a student, then choose a highlighted seat. You can also drag them. The app checks the rules for both students before a swap. Amber ! seats need your confirmation to make a keep-apart exception.
+- **Keep students at different tables.** Choose pairs who should sit apart. This means separate tables, rather than just separate chairs at the same table. If you need an exception, choose **Move anyway** or **Swap anyway** after reviewing the warning. The rule stays saved for future shuffles.
 - **Keep a particular seat.** Pin a student to their seat to leave them in place when you shuffle the others.
 - **Give everyone a new table.** Turn on **New table for everyone** before shuffling. Each seated student moves away from their current table. Unpin students first; someone who must stay in one seat cannot also change tables.
 - **Undo a change or print a chart.** Use **Undo** to step back, or **Print chart** for paper or a PDF.
@@ -80,7 +80,7 @@ Work on my own copy or branch and keep an unchanged working backup. Check whethe
 
 The app must run locally on Windows and macOS without accounts, a server, external scripts, telemetry or runtime AI. Do not add hosting, syncing, attendance, paid services or dependencies without explaining the implications and getting agreement. Never ask me to paste student names, class files, seating rules about real children, credentials or other private data into this chat or a public repository. Use fictional students for every example and test.
 
-Source: src/core.js holds validation, import, move/swap and shuffle logic; src/app.js is the interface; src/styles.css is presentation; index.html is the shell. npm test checks core behavior; npm run check checks syntax; npm run build creates dist/Tablemates.html, a single-file offline app. Node is needed for development commands, not for teachers running the downloaded HTML. If you cannot run a check, say so; do not claim it passed. Changes must preserve unique student assignments, seat capacity, pins and keep-apart rules. “New table” means different from the arrangement immediately before a shuffle. No silent rule relaxation or partial failed shuffle.
+Source: src/core.js holds validation, import, move/swap and shuffle logic; src/app.js is the interface; src/styles.css is presentation; index.html is the shell. npm test checks core behavior; npm run check checks syntax; npm run build creates dist/Tablemates.html, a single-file offline app. Node is needed for development commands, not for teachers running the downloaded HTML. If you cannot run a check, say so; do not claim it passed. Changes must preserve unique student assignments, seat capacity and pins. Keep-apart exceptions require explicit confirmation for each manual move or swap, remain visibly flagged, and never remove the saved rules. Shuffles must still obey every saved rule. “New table” means different from the arrangement immediately before a shuffle. No silent rule relaxation or partial failed shuffle.
 
 Help me try the result in my browser with fictional data, check the downloadable offline version, and learn how to undo the change. Finish with the changed files, checks actually performed, any limitations, and clear steps to open and save the working version. Success means both a working customization and a positive first learning experience.
 ```
@@ -95,7 +95,7 @@ Designed for current desktop Chrome, Edge, Firefox, and Safari on Windows/macOS.
 
 This MVP supports up to 80 students, 20 tables (16 seats per table), and 30 landmarks. Names can repeat; add an initial so people can tell students apart. Layout positions are approximate, not to scale; keep seats and labels within the room and avoid overlap. Rules operate at table level; seat adjacency is not yet modeled. There is no attendance, student photo storage, cloud sync, calendar, historical table-rotation balancing, or school-system integration.
 
-The bounded constraint solver never applies a partial or failed shuffle. It distinguishes a proved impossible arrangement from a search limit. New keep-apart rules can create a visible draft conflict; shuffle or change seating before using the plan. Manual moves do not silently override pins or rules. On a failed swap, choose another destination, unseat an unpinned student, or deliberately edit the relevant rule. Printing warns about unseated students or rule conflicts.
+The bounded constraint solver never applies a partial or failed shuffle. It distinguishes a proved impossible arrangement from a search limit. New keep-apart rules can create a visible draft conflict; shuffle or change seating before using the plan. Manual moves offer a confirmation dialog for keep-apart exceptions, including conflicts involving either student in a swap. Conflicts remain visible in both workspace modes and after saving/reopening; rules are retained for future shuffles. Pins still require explicit unpinning, and invalid or duplicate assignments cannot be overridden. Printing warns about unseated students or rule conflicts.
 
 
 ### Working on the code

@@ -4,6 +4,9 @@ TABLEMATES — START HERE
    If it opens as text, choose Open with and select Chrome, Edge, Firefox or Safari.
 2. The first room uses fictional students. Try selecting a student and then
    another seat. A green + means a move; blue swap arrows mean a valid swap.
+   Amber ! means a keep-apart exception: review the warning, then choose
+   Move anyway or Swap anyway if needed. Rules stay saved for future shuffles.
+   The plan keeps a visible warning. Undo restores the previous seating.
 3. Choose New class to begin your own room, or adapt the example.
 4. Room designer: add/drag tables and landmarks. Select a table to change its
    size, shape, label, and rotation. Select or drag its individual seats.

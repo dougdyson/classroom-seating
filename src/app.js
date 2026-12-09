@@ -3,7 +3,7 @@
   'use strict';
   const C = Tablemates, $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-  let state = C.demo(), history = [], mode = 'seating', selectedStudent = null, selectedObject = null, selectedSeat = null, dirty = false, example = true, newTable = false, gesture = null, suppressClick = false;
+  let state = C.demo(), history = [], mode = 'seating', selectedStudent = null, selectedObject = null, selectedSeat = null, dirty = false, example = true, newTable = false, gesture = null, suppressClick = false, pendingMove = null;
   const room = $('room');
   const prompt = `You are helping a non-technical teacher customize Tablemates for the first time. Act as a patient teacher and coding assistant. I have pasted this prompt unchanged: do not expect me to prepare a feature request or know technical terms.
 
@@ -16,7 +16,7 @@ Work on my own copy or branch and keep an unchanged working backup. Check whethe
 
 The app must run locally on Windows and macOS without accounts, a server, external scripts, telemetry or runtime AI. Do not add hosting, syncing, attendance, paid services or dependencies without explaining the implications and getting agreement. Never ask me to paste student names, class files, seating rules about real children, credentials or other private data into this chat or a public repository. Use fictional students for every example and test.
 
-Source: src/core.js holds validation, import, move/swap and shuffle logic; src/app.js is the interface; src/styles.css is presentation; index.html is the shell. npm test checks core behavior; npm run check checks syntax; npm run build creates dist/Tablemates.html, a single-file offline app. Node is needed for development commands, not for teachers running the downloaded HTML. If you cannot run a check, say so; do not claim it passed. Changes must preserve unique student assignments, seat capacity, pins and keep-apart rules. “New table” means different from the arrangement immediately before a shuffle. No silent rule relaxation or partial failed shuffle.
+Source: src/core.js holds validation, import, move/swap and shuffle logic; src/app.js is the interface; src/styles.css is presentation; index.html is the shell. npm test checks core behavior; npm run check checks syntax; npm run build creates dist/Tablemates.html, a single-file offline app. Node is needed for development commands, not for teachers running the downloaded HTML. If you cannot run a check, say so; do not claim it passed. Changes must preserve unique student assignments, seat capacity and pins. Keep-apart exceptions require explicit confirmation for each manual move or swap, remain visibly flagged, and never remove the saved rules. Shuffles must still obey every saved rule. “New table” means different from the arrangement immediately before a shuffle. No silent rule relaxation or partial failed shuffle.
 
 Help me try the result in my browser with fictional data, check the downloadable offline version, and learn how to undo the change. Finish with the changed files, checks actually performed, any limitations, and clear steps to open and save the working version. Success means both a working customization and a positive first learning experience.`;
   $('handover').value = prompt;
@@ -40,6 +40,9 @@ Help me try the result in my browser with fictional data, check the downloadable
     $('roomTitle').textContent = mode === 'room' ? 'Room designer' : 'Seating plan';
     const count = C.seatList(state).length, seated = Object.keys(state.assignments).length;
     $('roomStats').textContent = `${state.tables.length} tables · ${seated} / ${state.students.length} students seated · ${count - seated} empty seats`;
+    const conflicts = C.placementErrors(state);
+    $('ruleWarnings').hidden = !conflicts.length;
+    $('ruleWarnings').innerHTML = conflicts.length ? `<strong>Keep-apart conflicts in this plan</strong><ul>${conflicts.map(message => `<li>${esc(message)}</li>`).join('')}</ul><p>You can keep this arrangement as an exception. The rules are still saved and will apply to the next shuffle.</p>` : '';
     renderSidebar(); renderRoom(); renderSelection();
   }
   function renderSidebar() {
@@ -49,8 +52,7 @@ Help me try the result in my browser with fictional data, check the downloadable
       return;
     }
     const options = state.students.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
-    const problems = C.placementErrors(state);
-    $('sideContent').innerHTML = `<section class="side-section"><h2>A fresh arrangement</h2><button id="shuffleBtn" class="primary full">Shuffle seats</button><label class="check-label"><input type="checkbox" id="newTableCheck" ${newTable ? 'checked' : ''}><span>New table for everyone<small>Every seated student changes tables from the current plan.</small></span></label>${problems.length ? `<p class="hint" style="color:#a43d2c">${esc(problems[0])} Shuffle or adjust the seating.</p>` : ''}</section><section class="side-section"><h2>Your students <span class="count">${state.students.length}</span></h2><button data-action="open-roster" class="full">Paste or import names</button><ul class="roster-list">${state.students.map(s => `<li class="roster-row ${selectedStudent === s.id ? 'selected' : ''}"><button class="person-name" data-student="${s.id}" title="Select ${esc(s.name)}">${esc(s.name)}${state.pinned.includes(s.id) ? ' · pinned' : ''}<small>${C.studentSeat(state, s.id) ? '' : ' · needs a seat'}</small></button><button class="icon-button quiet" data-rename="${s.id}" aria-label="Rename ${esc(s.name)}">✎</button><button class="icon-button quiet" data-remove-student="${s.id}" aria-label="Remove ${esc(s.name)}">×</button></li>`).join('')}</ul></section><section class="side-section"><h2>Keep at different tables</h2><p class="subtle">These pairs must sit at separate tables, including after a swap.</p><label class="field">Student<select id="apartA"><option value="">Choose a student</option>${options}</select></label><label class="field">Keep apart from<select id="apartB"><option value="">Choose a student</option>${options}</select></label><button data-action="add-rule" class="full">Add keep-apart rule</button>${state.apart.map(([a, b], i) => `<div class="rule"><span>${esc(nameOf(a))} + ${esc(nameOf(b))}</span><button class="icon-button quiet" data-remove-rule="${i}" aria-label="Remove rule for ${esc(nameOf(a))} and ${esc(nameOf(b))}">×</button></div>`).join('')}</section>`;
+    $('sideContent').innerHTML = `<section class="side-section"><h2>A fresh arrangement</h2><button id="shuffleBtn" class="primary full">Shuffle seats</button><label class="check-label"><input type="checkbox" id="newTableCheck" ${newTable ? 'checked' : ''}><span>New table for everyone<small>Every seated student changes tables from the current plan.</small></span></label></section><section class="side-section"><h2>Your students <span class="count">${state.students.length}</span></h2><button data-action="open-roster" class="full">Paste or import names</button><ul class="roster-list">${state.students.map(s => `<li class="roster-row ${selectedStudent === s.id ? 'selected' : ''}"><button class="person-name" data-student="${s.id}" title="Select ${esc(s.name)}">${esc(s.name)}${state.pinned.includes(s.id) ? ' · pinned' : ''}<small>${C.studentSeat(state, s.id) ? '' : ' · needs a seat'}</small></button><button class="icon-button quiet" data-rename="${s.id}" aria-label="Rename ${esc(s.name)}">✎</button><button class="icon-button quiet" data-remove-student="${s.id}" aria-label="Remove ${esc(s.name)}">×</button></li>`).join('')}</ul></section><section class="side-section"><h2>Keep at different tables</h2><p class="subtle">Shuffles keep these pairs at separate tables. For a manual move or swap, you can confirm an exception.</p><label class="field">Student<select id="apartA"><option value="">Choose a student</option>${options}</select></label><label class="field">Keep apart from<select id="apartB"><option value="">Choose a student</option>${options}</select></label><button data-action="add-rule" class="full">Add keep-apart rule</button>${state.apart.map(([a, b], i) => `<div class="rule"><span>${esc(nameOf(a))} + ${esc(nameOf(b))}</span><button class="icon-button quiet" data-remove-rule="${i}" aria-label="Remove rule for ${esc(nameOf(a))} and ${esc(nameOf(b))}">×</button></div>`).join('')}</section>`;
   }
   function renderRoom() {
     room.classList.toggle('design', mode === 'room');
@@ -65,9 +67,9 @@ Help me try the result in my browser with fictional data, check the downloadable
       const pos = C.seatPosition(t, s), student = state.assignments[s.id], name = people.get(student), pinned = state.pinned.includes(student);
       const candidate = mode === 'seating' && selectedStudent ? C.move(state, selectedStudent, s.id) : null;
       const active = selectedStudent === student && student || selectedSeat === s.id;
-      const cls = candidate && !active ? candidate.ok ? candidate.swap ? 'swap' : 'valid' : 'blocked' : '';
-      const badge = candidate?.ok ? candidate.swap ? '↔' : '+' : pinned ? 'PIN' : '';
-      const label = `${name || 'Empty seat'}, ${t.label}, seat ${i + 1}${pinned ? ', pinned' : ''}${candidate && !active ? candidate.ok ? candidate.swap ? ', swap available' : ', move available' : ', ' + candidate.reason : ''}`;
+      const cls = candidate && !active ? candidate.ok ? candidate.swap ? 'swap' : 'valid' : candidate.requiresOverride ? 'exception' : 'blocked' : '';
+      const badge = candidate?.ok ? candidate.swap ? '↔' : '+' : candidate?.requiresOverride ? '!' : pinned ? 'PIN' : '';
+      const label = `${name || 'Empty seat'}, ${t.label}, seat ${i + 1}${pinned ? ', pinned' : ''}${candidate && !active ? candidate.ok ? candidate.swap ? ', swap available' : ', move available' : ', ' + candidate.reason + (candidate.requiresOverride ? ' Confirm an exception to move here.' : '') : ''}`;
       const chunks = name ? name.length <= 13 ? [name] : (() => { const words = name.split(' '), at = words.length > 1 ? Math.ceil(words.length / 2) : 1; return words.length > 1 ? [words.slice(0, at).join(' '), words.slice(at).join(' ')] : [name.slice(0, 13), name.slice(13)]; })() : [];
       svg += `<g class="seat ${student ? 'occupied' : 'empty'} ${active ? 'selected' : ''} ${pinned ? 'pinned' : ''} ${cls}" data-seat="${s.id}" data-table="${t.id}" role="button" tabindex="0" aria-label="${esc(label)}" transform="translate(${pos.x} ${pos.y})"><title>${esc(label)}</title><rect x="-58" y="-29" width="116" height="58" rx="10"/>${student ? `<circle class="person" cx="-40" cy="-7" r="5"/><path class="person" d="M-48 10 Q-48 -1 -40 -1 Q-32 -1 -32 10 Z"/>${chunks.map((line, j) => `<text x="8" y="${chunks.length === 1 ? 5 : j ? 14 : -3}" text-anchor="middle">${esc(line.length > 14 ? line.slice(0, 13) + '…' : line)}</text>`).join('')}` : '<text class="empty-text" text-anchor="middle" y="5">Empty seat</text>'}${badge ? `<text class="seat-badge" x="48" y="-35" text-anchor="end">${badge}</text>` : ''}</g>`;
     }));
@@ -77,8 +79,8 @@ Help me try the result in my browser with fictional data, check the downloadable
     if (mode === 'room') { $('selectionBar').innerHTML = '<p><b>Make this room yours.</b><small>Drag furniture to move it. Select it for size and rotation controls. Drag individual seats around a table.</small></p>'; return; }
     if (selectedStudent) {
       const pinned = state.pinned.includes(selectedStudent), seated = C.studentSeat(state, selectedStudent);
-      $('selectionBar').innerHTML = `<p><b>${esc(nameOf(selectedStudent))}</b><small>${pinned ? 'Pinned to this seat. Unpin to move.' : 'Green + moves to an empty seat. Blue ↔ swaps both students.'}</small></p><div class="actions"><button data-action="pin" ${!seated ? 'disabled' : ''}>${pinned ? 'Unpin' : 'Pin seat'}</button><button data-action="unseat" ${!seated || pinned ? 'disabled' : ''}>Unseat</button><button data-action="cancel">Done</button></div>`;
-    } else $('selectionBar').innerHTML = '<p><b>A small change makes a big difference.</b><small>Tap a student, then a seat to move or swap. Or press and drag. Valid destinations will light up.</small></p>';
+      $('selectionBar').innerHTML = `<p><b>${esc(nameOf(selectedStudent))}</b><small>${pinned ? 'Pinned to this seat. Unpin to move.' : 'Green + moves. Blue ↔ swaps. Amber ! needs your confirmation to make a keep-apart exception.'}</small></p><div class="actions"><button data-action="pin" ${!seated ? 'disabled' : ''}>${pinned ? 'Unpin' : 'Pin seat'}</button><button data-action="unseat" ${!seated || pinned ? 'disabled' : ''}>Unseat</button><button data-action="cancel">Done</button></div>`;
+    } else $('selectionBar').innerHTML = '<p><b>A small change makes a big difference.</b><small>Tap a student, then a seat to move or swap. Or press and drag. Green and blue seats follow your rules. Amber ! seats need your confirmation for an exception.</small></p>';
   }
   function selectStudent(id) { selectedStudent = id; renderRoom(); renderSelection(); renderSidebar(); say(''); }
   function targetSeat(id) {
@@ -86,9 +88,32 @@ Help me try the result in my browser with fictional data, check the downloadable
     if (!selectedStudent) { if (state.assignments[id]) selectStudent(state.assignments[id]); return; }
     if (state.assignments[id] === selectedStudent) { clearSelection(); render(); return; }
     const result = C.move(state, selectedStudent, id);
+    if (result.requiresOverride) {
+      pendingMove = { studentId: selectedStudent, targetId: id };
+      $('overrideSummary').textContent = result.swap ? `Swapping ${nameOf(selectedStudent)} and ${nameOf(state.assignments[id])} would leave these keep-apart conflicts:` : `Moving ${nameOf(selectedStudent)} here would leave these keep-apart conflicts:`;
+      $('overrideConflicts').innerHTML = result.conflicts.map(message => `<li>${esc(message)}</li>`).join('');
+      $('confirmOverrideBtn').textContent = result.swap ? 'Swap anyway' : 'Move anyway';
+      $('overrideDialog').showModal();
+      return;
+    }
     if (!result.ok) { say(result.reason, true); return; }
-    const name = nameOf(selectedStudent); remember(); state.assignments = result.assignments; clearSelection(); changed(result.swap ? `${name} swapped seats. Both students’ rules were checked.` : `${name} moved to an empty seat.`);
+    applyMove(selectedStudent, result);
   }
+  function applyMove(studentId, result) {
+    const name = nameOf(studentId);
+    remember(); state.assignments = result.assignments; clearSelection();
+    changed(result.conflicts.length ? `${name} ${result.swap ? 'swapped seats' : 'moved'}. Keep-apart exception confirmed. Rules are still saved; Undo is available.` : result.swap ? `${name} swapped seats. Both students’ rules were checked.` : `${name} moved to an empty seat.`);
+  }
+  $('overrideDialog').addEventListener('close', () => { pendingMove = null; });
+  $('cancelOverrideBtn').onclick = () => $('overrideDialog').close();
+  $('confirmOverrideBtn').onclick = () => {
+    if (!pendingMove) return;
+    const { studentId, targetId } = pendingMove;
+    const result = C.move(state, studentId, targetId, { overrideKeepApart: true });
+    $('overrideDialog').close(); pendingMove = null;
+    if (!result.ok) { say(result.reason, true); return; }
+    applyMove(studentId, result);
+  };
   function prune() {
     const ids = new Set(state.students.map(s => s.id)), seats = new Set(C.seatList(state).map(s => s.id));
     for (const [k, v] of Object.entries(state.assignments)) if (!ids.has(v) || !seats.has(k)) delete state.assignments[k];
@@ -234,7 +259,7 @@ Help me try the result in my browser with fictional data, check the downloadable
   $('openBtn').onclick = () => $('classFile').click();
   $('classFile').onchange = async e => {
     const file = e.target.files[0]; e.target.value=''; if (!file) return;
-    try { if (file.size > 2000000) throw new Error('Class files must be smaller than 2 MB.'); const next = C.validate(JSON.parse(await file.text())); if (dirty && !confirm('Open this class instead of your unsaved work? Save first if you want to keep it.')) return; remember(); state=next; dirty=false; clearSelection(); setMode('seating'); say(`Opened ${state.name}. ${C.placementErrors(state).length ? 'There are rule conflicts to resolve.' : 'Ready to arrange.'}`); }
+    try { if (file.size > 2000000) throw new Error('Class files must be smaller than 2 MB.'); const next = C.validate(JSON.parse(await file.text())); if (dirty && !confirm('Open this class instead of your unsaved work? Save first if you want to keep it.')) return; remember(); state=next; dirty=false; clearSelection(); setMode('seating'); say(`Opened ${state.name}. ${C.placementErrors(state).length ? 'This plan has keep-apart conflicts; review the warning above the chart.' : 'Ready to arrange.'}`); }
     catch(err) { say(`Could not open class: ${err.message}. Your current class is unchanged.`,true); }
   };
   $('newBtn').onclick = () => { if (!confirm('Start an empty class? Save your current class first if you want to keep it. You can also Undo.')) return; remember(); state={format:'tablemates',version:1,name:'New classroom',students:[],tables:[],landmarks:[],assignments:{},pinned:[],apart:[]}; setMode('room'); say('Start by adding a table or room landmark.'); };
