@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.3.1 — landmark resizing
+
+All 25 core tests pass, including resizing and round-trip validation for every landmark kind at multiple rotations. Syntax checks and the standalone build pass. Chromium checks against source and built HTML via localhost passed whiteboard, door, teacher desk and label dragging; rotated labels; Undo; keyboard resizing; save/reopen; and hiding handles in Seating mode and print. Physical touch hardware and Safari/Windows browser interactions remain untested for handles.
+
 ## Version 0.3.0 — corner resizing
 
 Checked 9 December 2026. All 24 core tests pass. New checks cover all four corners across rectangular, oval and round tables at five rotations, opposite-corner anchoring, dimension/coordinate limits, circle proportions, seat identity and assignment preservation, and save/reopen validation. Syntax checks and the standalone build pass.

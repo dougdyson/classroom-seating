@@ -10,7 +10,7 @@
 
 ## What you can do
 
-- **Make the room look like yours.** Add rectangular, round or oval tables, or individual desks. Move them into place, then select a table or desk and drag a corner handle to resize it. Round tables stay round. Position the chairs, and mark the door, whiteboard and teacher's desk.
+- **Make the room look like yours.** Add rectangular, round or oval tables, or individual desks. Move them into place, then select a table or desk and drag a corner handle to resize it. Round tables stay round. Position the chairs, and mark the door, whiteboard and teacher's desk. Landmarks have corner handles too.
 - **Add your class.** Paste a list of names, or import a list saved from a spreadsheet as a CSV file. You can rename students or add and remove them later.
 - **Move or swap students.** Select a student, then choose a highlighted seat. You can also drag them. The app checks the rules for both students before a swap. Amber ! seats need your confirmation to make a keep-apart exception.
 - **Keep students at different tables.** Choose pairs who should sit apart. This means separate tables, rather than just separate chairs at the same table. If you need an exception, choose **Move anyway** or **Swap anyway** after reviewing the warning. The rule stays saved for future shuffles.

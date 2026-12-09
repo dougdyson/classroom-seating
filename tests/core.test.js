@@ -146,3 +146,16 @@ test('resizing moves seats with furniture and survives save/reopen without chang
   assert.deepEqual(C.validate(JSON.parse(JSON.stringify(s))),s);
   assert.deepEqual(C.placementErrors(s),[]);
 });
+
+test('all landmark kinds resize and round-trip without changing kind, label or classroom seating', () => {
+  for (const kind of ['board','door','desk','label']) for (const angle of [0,45,90]) {
+    const s=C.demo(), before=C.clone(s), landmark={id:'mark-resize',kind,label:'Test landmark',x:600,y:425,w:190,h:45,angle};
+    s.landmarks.push(landmark);
+    const geometry=C.resizeFurniture(landmark,'se',40,30);
+    Object.assign(landmark,geometry);
+    assert.notEqual(landmark.w,190);
+    assert.equal(landmark.kind,kind);assert.equal(landmark.label,'Test landmark');assert.equal(landmark.angle,angle);
+    assert.deepEqual(s.tables,before.tables);assert.deepEqual(s.assignments,before.assignments);
+    assert.deepEqual(C.validate(JSON.parse(JSON.stringify(s))),s);
+  }
+});
