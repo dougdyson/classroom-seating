@@ -2,9 +2,9 @@
 
 **A little room for everyone.** A free, offline classroom seating planner for teachers who work with real tables, real constraints, and last-minute changes.
 
-![Tablemates room designer showing different table shapes, individual seats, and classroom landmarks with fictional students.](docs/images/tablemates-room-designer.png)
+![Tablemates seating plan showing 22 fictional students at six tables, two empty chairs, and classroom landmarks.](docs/images/tablemates-seating-plan.png)
 
-*The current room designer, using fictional students. Arrange tables and individual seats to match your classroom.*
+*A sample class with 22 fictional students and two empty chairs. Arrange tables and individual seats to match your classroom.*
 
 ## Download and use
 
