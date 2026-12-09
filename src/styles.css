@@ -9,3 +9,5 @@
 
 /* Teacher-confirmed exceptions remain visible in both workspace modes and print. */
 .seat.exception rect{fill:#fff2d5;stroke:#a86613;stroke-width:2.5}.seat.exception .seat-badge{fill:#87500c}.rule-warnings{padding:14px 20px;background:#fff5e3;border-bottom:1px solid #dfbf85;color:#69450f;font-size:.85rem;line-height:1.5}.rule-warnings ul{margin:6px 0;padding-left:22px}.rule-warnings p{margin:6px 0 0}
+
+.resize-outline{fill:none;stroke:#1269bf;stroke-width:1.5;stroke-dasharray:5 4;pointer-events:none}.resize-hit{fill:transparent;pointer-events:all}.resize-grip{fill:white;stroke:#1269bf;stroke-width:2;pointer-events:none}.resize-handle{touch-action:none}.resize-handle:hover .resize-grip,.resize-handle:focus .resize-grip{fill:#dcecff;stroke-width:3}@media print{.resize-controls{display:none!important}}

@@ -48,7 +48,7 @@ Help me try the result in my browser with fictional data, check the downloadable
   function renderSidebar() {
     if (mode === 'room') {
       const obj = objectOf(selectedObject), seat = obj?.seats?.find(s => s.id === selectedSeat);
-      $('sideContent').innerHTML = `<section class="side-section"><h2>Build your room</h2><p class="subtle">Add furniture, then drag it into place. Move seats individually to match your tables.</p><div class="palette"><button data-add-table="rectangle"><i class="shape-icon"></i>Rectangle</button><button data-add-table="round"><i class="shape-icon round"></i>Round table</button><button data-add-table="oval"><i class="shape-icon oval"></i>Oval table</button><button data-add-table="desk"><i class="shape-icon"></i>Single desk</button></div><h3 style="margin-top:20px">Room landmarks</h3><div class="palette"><button data-add-mark="board">Whiteboard</button><button data-add-mark="door">Door</button><button data-add-mark="desk">Teacher’s desk</button><button data-add-mark="label">Label</button></div></section><section class="side-section">${obj ? `<h2>${seat ? 'Seat position' : 'Edit furniture'}</h2>${seat ? `<p class="subtle">Drag this seat to its place around ${esc(obj.label)}. It stays attached when you move the table.</p><button data-action="remove-seat" class="danger full">Remove this seat</button><button data-action="select-table" class="full" style="margin-top:8px">Edit its table</button>` : `<label class="field">Label<input data-property="label" value="${esc(obj.label)}" maxlength="40"></label><div class="pair"><label class="field">Width<input type="number" data-property="w" value="${obj.w}" min="30" max="500"></label><label class="field">Depth<input type="number" data-property="h" value="${obj.h}" min="25" max="400"></label></div><div class="pair"><label class="field">Left / right<input type="number" data-property="x" value="${Math.round(obj.x)}" min="0" max="1200"></label><label class="field">Up / down<input type="number" data-property="y" value="${Math.round(obj.y)}" min="0" max="850"></label></div><label class="field">Rotation (degrees)<input type="number" data-property="angle" value="${obj.angle}" min="0" max="360" step="15"></label>${isTable(obj) ? `<label class="field">Table shape<select data-property="shape"><option value="rectangle" ${obj.shape === 'rectangle' ? 'selected' : ''}>Rectangle</option><option value="round" ${obj.shape === 'round' ? 'selected' : ''}>Round</option><option value="oval" ${obj.shape === 'oval' ? 'selected' : ''}>Oval</option></select></label><p class="subtle">${obj.seats.length} seats · resizing keeps the same seats.</p><button data-action="add-seat" class="full">Add a seat</button><button data-action="reset-seats" class="full" style="margin-top:8px">Space seats evenly</button>` : ''}<div class="pair" style="margin-top:12px"><button data-action="duplicate-object">Duplicate</button><button data-action="delete-object" class="danger">Remove</button></div>`}` : '<div class="inspector-note">Select a table, seat, or landmark to change its size, position, and label. Select a table to add seats.</div>'}</section><section class="side-section"><p class="subtle">Layout is approximate, not to scale. Leave enough space for student names. Undo is available after every edit.</p></section>`;
+      $('sideContent').innerHTML = `<section class="side-section"><h2>Build your room</h2><p class="subtle">Add furniture, then drag it into place. Move seats individually to match your tables.</p><div class="palette"><button data-add-table="rectangle"><i class="shape-icon"></i>Rectangle</button><button data-add-table="round"><i class="shape-icon round"></i>Round table</button><button data-add-table="oval"><i class="shape-icon oval"></i>Oval table</button><button data-add-table="desk"><i class="shape-icon"></i>Single desk</button></div><h3 style="margin-top:20px">Room landmarks</h3><div class="palette"><button data-add-mark="board">Whiteboard</button><button data-add-mark="door">Door</button><button data-add-mark="desk">Teacher’s desk</button><button data-add-mark="label">Label</button></div></section><section class="side-section">${obj ? `<h2>${seat ? 'Seat position' : 'Edit furniture'}</h2>${seat ? `<p class="subtle">Drag this seat to its place around ${esc(obj.label)}. It stays attached when you move the table.</p><button data-action="remove-seat" class="danger full">Remove this seat</button><button data-action="select-table" class="full" style="margin-top:8px">Edit its table</button>` : `<label class="field">Label<input data-property="label" value="${esc(obj.label)}" maxlength="40"></label><div class="pair"><label class="field">Width<input type="number" data-property="w" value="${obj.w}" min="30" max="500"></label><label class="field">Depth<input type="number" data-property="h" value="${obj.h}" min="25" max="400"></label></div><div class="pair"><label class="field">Left / right<input type="number" data-property="x" value="${Math.round(obj.x)}" min="0" max="1200"></label><label class="field">Up / down<input type="number" data-property="y" value="${Math.round(obj.y)}" min="0" max="850"></label></div><label class="field">Rotation (degrees)<input type="number" data-property="angle" value="${obj.angle}" min="0" max="360" step="15"></label>${isTable(obj) ? `<label class="field">Table shape<select data-property="shape"><option value="rectangle" ${obj.shape === 'rectangle' ? 'selected' : ''}>Rectangle</option><option value="round" ${obj.shape === 'round' ? 'selected' : ''}>Round</option><option value="oval" ${obj.shape === 'oval' ? 'selected' : ''}>Oval</option></select></label><p class="subtle">${obj.seats.length} seats · drag a corner handle to resize. The same seats move with the table.</p><button data-action="add-seat" class="full">Add a seat</button><button data-action="reset-seats" class="full" style="margin-top:8px">Space seats evenly</button>` : ''}<div class="pair" style="margin-top:12px"><button data-action="duplicate-object">Duplicate</button><button data-action="delete-object" class="danger">Remove</button></div>`}` : '<div class="inspector-note">Select a table, seat, or landmark to change its size, position, and label. Select a table to add seats or drag its corner handles to resize it.</div>'}</section><section class="side-section"><p class="subtle">Layout is approximate, not to scale. Leave enough space for student names. Undo is available after every edit.</p></section>`;
       return;
     }
     const options = state.students.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
@@ -73,10 +73,20 @@ Help me try the result in my browser with fictional data, check the downloadable
       const chunks = name ? name.length <= 13 ? [name] : (() => { const words = name.split(' '), at = words.length > 1 ? Math.ceil(words.length / 2) : 1; return words.length > 1 ? [words.slice(0, at).join(' '), words.slice(at).join(' ')] : [name.slice(0, 13), name.slice(13)]; })() : [];
       svg += `<g class="seat ${student ? 'occupied' : 'empty'} ${active ? 'selected' : ''} ${pinned ? 'pinned' : ''} ${cls}" data-seat="${s.id}" data-table="${t.id}" role="button" tabindex="0" aria-label="${esc(label)}" transform="translate(${pos.x} ${pos.y})"><title>${esc(label)}</title><rect x="-58" y="-29" width="116" height="58" rx="10"/>${student ? `<circle class="person" cx="-40" cy="-7" r="5"/><path class="person" d="M-48 10 Q-48 -1 -40 -1 Q-32 -1 -32 10 Z"/>${chunks.map((line, j) => `<text x="8" y="${chunks.length === 1 ? 5 : j ? 14 : -3}" text-anchor="middle">${esc(line.length > 14 ? line.slice(0, 13) + '…' : line)}</text>`).join('')}` : '<text class="empty-text" text-anchor="middle" y="5">Empty seat</text>'}${badge ? `<text class="seat-badge" x="48" y="-35" text-anchor="end">${badge}</text>` : ''}</g>`;
     }));
+    const selectedTable = mode === 'room' && !selectedSeat && state.tables.find(t => t.id === selectedObject);
+    if (selectedTable) {
+      const t = selectedTable;
+      svg += `<g class="resize-controls" transform="translate(${t.x} ${t.y}) rotate(${t.angle})"><rect class="resize-outline" x="${-t.w / 2}" y="${-t.h / 2}" width="${t.w}" height="${t.h}"/>`;
+      for (const [corner, sx, sy, label] of [['nw', -1, -1, 'top left'], ['ne', 1, -1, 'top right'], ['sw', -1, 1, 'bottom left'], ['se', 1, 1, 'bottom right']]) {
+        const cursor = Math.round((t.angle + (sx === sy ? 45 : 135)) / 45) % 4;
+        svg += `<g class="resize-handle" data-resize="${corner}" data-object="${t.id}" role="button" tabindex="0" aria-label="Resize ${esc(t.label)}, ${label} corner. Drag or use arrow keys; Shift for smaller steps." style="cursor:${['ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize'][cursor]}" transform="translate(${sx * t.w / 2} ${sy * t.h / 2})"><rect class="resize-hit" x="-20" y="-20" width="40" height="40"/><rect class="resize-grip" x="-7" y="-7" width="14" height="14" rx="3"/></g>`;
+      }
+      svg += '</g>';
+    }
     room.innerHTML = svg;
   }
   function renderSelection() {
-    if (mode === 'room') { $('selectionBar').innerHTML = '<p><b>Make this room yours.</b><small>Drag furniture to move it. Select it for size and rotation controls. Drag individual seats around a table.</small></p>'; return; }
+    if (mode === 'room') { $('selectionBar').innerHTML = '<p><b>Make this room yours.</b><small>Drag furniture to move it. Select a table, then drag a corner handle to resize it. Round tables stay round. Drag individual seats around a table.</small></p>'; return; }
     if (selectedStudent) {
       const pinned = state.pinned.includes(selectedStudent), seated = C.studentSeat(state, selectedStudent);
       $('selectionBar').innerHTML = `<p><b>${esc(nameOf(selectedStudent))}</b><small>${pinned ? 'Pinned to this seat. Unpin to move.' : 'Green + moves. Blue ↔ swaps. Amber ! needs your confirmation to make a keep-apart exception.'}</small></p><div class="actions"><button data-action="pin" ${!seated ? 'disabled' : ''}>${pinned ? 'Unpin' : 'Pin seat'}</button><button data-action="unseat" ${!seated || pinned ? 'disabled' : ''}>Unseat</button><button data-action="cancel">Done</button></div>`;
@@ -195,16 +205,27 @@ Help me try the result in my browser with fictional data, check the downloadable
     else if (obj && mode === 'room') { selectedObject = obj.dataset.object; selectedSeat = null; render(); }
     else { clearSelection(); render(); }
   });
-  room.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const seat = e.target.closest('[data-seat]'), obj = e.target.closest('[data-object]'); if (seat) targetSeat(seat.dataset.seat); else if (obj && mode === 'room') { selectedObject = obj.dataset.object; selectedSeat = null; render(); } } });
+  room.addEventListener('keydown', e => {
+    const handle = e.target.closest('[data-resize]'), directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (mode === 'room' && handle && directions[e.key]) {
+      e.preventDefault();
+      const obj = objectOf(handle.dataset.object), corner = handle.dataset.resize, step = e.shiftKey ? 1 : 10, [dx, dy] = directions[e.key];
+      const size = C.resizeTable(obj, corner, dx * step, dy * step);
+      if (Object.keys(size).every(key => size[key] === obj[key])) return;
+      remember(); Object.assign(obj, size); changed('Table resized. Seats and students are preserved.');
+      room.querySelector(`[data-resize="${corner}"]`)?.focus();
+      return;
+    }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const seat = e.target.closest('[data-seat]'), obj = e.target.closest('[data-object]'); if (seat) targetSeat(seat.dataset.seat); else if (obj && mode === 'room') { selectedObject = obj.dataset.object; selectedSeat = null; render(); } } });
   function point(e) { return new DOMPoint(e.clientX, e.clientY).matrixTransform(room.getScreenCTM().inverse()); }
   room.addEventListener('pointerdown', e => {
-    if (e.button !== 0) return;
-    const seatEl = e.target.closest('[data-seat]'), objEl = e.target.closest('[data-object]');
+    if (gesture || e.button !== 0) return;
+    const seatEl = e.target.closest('[data-seat]'), objEl = e.target.closest('[data-object]'), resize = e.target.closest('[data-resize]')?.dataset.resize;
     if (!seatEl && !(mode === 'room' && objEl)) return;
     const p = point(e), seatId = seatEl?.dataset.seat, student = state.assignments[seatId];
     if (mode === 'seating' && !student) return;
     const obj = objectOf(seatEl?.dataset.table || objEl?.dataset.object);
-    gesture = { pointerId:e.pointerId, start:p, seatId, student, objId:obj?.id, before:C.clone(state), active:false };
+    gesture = { pointerId:e.pointerId, start:p, seatId, student, objId:obj?.id, resize, before:C.clone(state), active:false };
     room.setPointerCapture(e.pointerId);
     if (mode === 'seating') gesture.timer = setTimeout(() => { if (gesture) { gesture.active = true; selectStudent(gesture.student); } }, 300);
   });
@@ -225,7 +246,13 @@ Help me try the result in my browser with fictional data, check the downloadable
     }
     e.preventDefault(); const obj = objectOf(gesture.objId), original = [...gesture.before.tables, ...gesture.before.landmarks].find(o => o.id === obj.id);
     selectedObject = obj.id; selectedSeat = gesture.seatId || null;
-    if (gesture.seatId) {
+    if (gesture.resize) {
+      Object.assign(obj, C.resizeTable(original, gesture.resize, dx, dy));
+      for (const key of ['w', 'h', 'x', 'y']) {
+        const input = document.querySelector(`[data-property="${key}"]`);
+        if (input) input.value = Math.round(obj[key]);
+      }
+    } else if (gesture.seatId) {
       const seat = obj.seats.find(s => s.id === gesture.seatId), a = -obj.angle * Math.PI / 180, x = p.x - obj.x, y = p.y - obj.y;
       seat.rx = Math.max(-2,Math.min(2,(x*Math.cos(a)-y*Math.sin(a))/(obj.w/2+24)));
       seat.ry = Math.max(-2,Math.min(2,(x*Math.sin(a)+y*Math.cos(a))/(obj.h/2+40)));
@@ -244,7 +271,14 @@ Help me try the result in my browser with fictional data, check the downloadable
       else if (mode === 'room' && g.objId) { selectedObject = g.objId; selectedSeat = null; render(); }
       return;
     }
-    if (mode === 'room') { history.push(g.before); if(history.length>40)history.shift(); dirty=true; example=false; render(); say('Layout moved.'); }
+    if (mode === 'room') {
+      if (g.resize) {
+        const obj = objectOf(g.objId), before = g.before.tables.find(t => t.id === g.objId);
+        if (['x', 'y', 'w', 'h'].every(key => obj[key] === before[key])) { render(); return; }
+      }
+      history.push(g.before); if(history.length>40)history.shift(); dirty=true; example=false; render();
+      say(g.resize ? 'Table resized. Seats and students are preserved. Undo is available.' : 'Layout moved.');
+    }
     else {
       const target = document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-seat]');
       if (target && target.dataset.seat !== g.seatId) targetSeat(target.dataset.seat);
@@ -252,6 +286,7 @@ Help me try the result in my browser with fictional data, check the downloadable
     }
   }
   room.addEventListener('pointerup', e => endGesture(e)); room.addEventListener('pointercancel', e => endGesture(e,true));
+  room.addEventListener('lostpointercapture', e => { if (gesture && !room.hasPointerCapture(gesture.pointerId)) endGesture(e, true); });
   $('seatingMode').onclick = () => setMode('seating'); $('roomMode').onclick = () => setMode('room');
   $('className').onchange = e => { if (e.target.value.trim()) { remember(); state.name = e.target.value.trim(); changed(); } else render(); };
   $('undoBtn').onclick = () => { if (!history.length) return; state = history.pop(); dirty=true; clearSelection(); changed('Last change undone.'); };
@@ -269,7 +304,7 @@ Help me try the result in my browser with fictional data, check the downloadable
   $('importRosterBtn').onclick = () => $('rosterFile').click();
   $('rosterFile').onchange = async e => { const f=e.target.files[0];e.target.value='';if(!f)return; if(f.size>200000) { $('rosterError').textContent='Use a roster file under 200 KB.';return; } $('rosterText').value=await f.text(); $('rosterError').textContent='Review the names, then choose Add or Replace.'; };
   $('appendRosterBtn').onclick = () => acceptRoster(false); $('replaceRosterBtn').onclick = () => acceptRoster(true);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')){clearSelection();render();}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')){if(gesture){endGesture(e,true);return;}clearSelection();render();}});
   window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
   render();
 })();

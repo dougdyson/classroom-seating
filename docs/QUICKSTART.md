@@ -9,7 +9,9 @@ TABLEMATES — START HERE
    The plan keeps a visible warning. Undo restores the previous seating.
 3. Choose New class to begin your own room, or adapt the example.
 4. Room designer: add/drag tables and landmarks. Select a table to change its
-   size, shape, label, and rotation. Select or drag its individual seats.
+   size, shape, label, and rotation. Drag its corner handles to resize it; round
+   tables stay round. Escape cancels a drag, and Undo restores the previous size.
+   Select or drag its individual seats.
 5. Seating: paste names or import CSV, set keep-apart rules, and Shuffle seats.
 6. Save class downloads your private class file. Open class restores it.
    Nothing is automatically retained after closing. Save before leaving.

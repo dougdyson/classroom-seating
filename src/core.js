@@ -155,7 +155,26 @@
     const dx = s.rx * (t.w / 2 + 24), dy = s.ry * (t.h / 2 + 40), a = t.angle * Math.PI / 180;
     return { x: t.x + dx * Math.cos(a) - dy * Math.sin(a), y: t.y + dx * Math.sin(a) + dy * Math.cos(a) };
   }
-  const api = { clone, uid, seatList, studentSeat, tableForSeat, makeSeats, makeTable, demo, placementErrors, move, shuffle, validate, parseRoster, seatPosition };
+  function resizeTable(table, corner, dx, dy) {
+    if (!['nw', 'ne', 'sw', 'se'].includes(corner) || !Number.isFinite(dx) || !Number.isFinite(dy)) throw new Error('Choose a table corner and a finite movement.');
+    const sx = corner.endsWith('e') ? 1 : -1, sy = corner.startsWith('s') ? 1 : -1;
+    const angle = table.angle * Math.PI / 180, cos = Math.cos(angle), sin = Math.sin(angle);
+    // Convert the pointer movement to the table's axes, including rotated tables.
+    const localX = dx * cos + dy * sin, localY = -dx * sin + dy * cos;
+    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+    let w = clamp(table.w + sx * localX, 30, 500), h = clamp(table.h + sy * localY, 25, 400);
+    if (table.shape === 'round') w = h = clamp(table.w + (sx * localX + sy * localY) / 2, 30, 400);
+    w = Math.round(w); h = Math.round(h);
+    // Moving the centre by half the size change holds the opposite corner still.
+    const shiftX = sx * (w - table.w) / 2, shiftY = sy * (h - table.h) / 2;
+    const worldX = shiftX * cos - shiftY * sin, worldY = shiftX * sin + shiftY * cos;
+    let fraction = 1;
+    if (worldX) fraction = Math.min(fraction, (worldX > 0 ? 1200 - table.x : -table.x) / worldX);
+    if (worldY) fraction = Math.min(fraction, (worldY > 0 ? 850 - table.y : -table.y) / worldY);
+    fraction = clamp(fraction, 0, 1);
+    return { x: clamp(table.x + worldX * fraction, 0, 1200), y: clamp(table.y + worldY * fraction, 0, 850), w: table.w + (w - table.w) * fraction, h: table.h + (h - table.h) * fraction };
+  }
+  const api = { clone, uid, seatList, studentSeat, tableForSeat, makeSeats, makeTable, demo, placementErrors, move, shuffle, validate, parseRoster, seatPosition, resizeTable };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Tablemates = api;
 })(globalThis);

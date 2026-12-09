@@ -102,3 +102,47 @@ test('existing conflicts can be repaired one move at a time without losing remai
   assert.deepEqual(second.conflicts, []);
   assert.equal(s.apart.length, 2);
 });
+
+test('corner resizing anchors the opposite corner at every rotation and preserves table contents', () => {
+  const cornerPoint = (t, sx, sy) => {
+    const a=t.angle*Math.PI/180, x=sx*t.w/2, y=sy*t.h/2;
+    return {x:t.x+x*Math.cos(a)-y*Math.sin(a), y:t.y+x*Math.sin(a)+y*Math.cos(a)};
+  };
+  for (const shape of ['rectangle','oval','round']) for (const angle of [0,45,90,180,315]) for (const corner of ['nw','ne','sw','se']) {
+    const t=C.makeTable('Resize test',600,425,shape,4);t.angle=angle;
+    const before=C.clone(t), sx=corner.endsWith('e')?1:-1, sy=corner.startsWith('s')?1:-1;
+    const a=angle*Math.PI/180, dx=sx*40*Math.cos(a)-sy*20*Math.sin(a), dy=sx*40*Math.sin(a)+sy*20*Math.cos(a);
+    const resized={...t,...C.resizeTable(t,corner,dx,dy)}, anchor=cornerPoint(t,-sx,-sy), next=cornerPoint(resized,-sx,-sy);
+    assert.ok(Math.abs(anchor.x-next.x)<1e-8 && Math.abs(anchor.y-next.y)<1e-8, `${shape} ${angle} ${corner}`);
+    assert.ok(resized.w>t.w && resized.h>t.h);
+    if(shape==='round')assert.equal(resized.w,resized.h);
+    assert.deepEqual(t,before);
+    assert.deepEqual(resized.seats,before.seats);
+  }
+});
+test('resizing clamps dimensions, prevents corner flips, and respects class-file coordinate limits', () => {
+  for (const shape of ['rectangle','oval','round']) {
+    const t=C.makeTable('Test',600,425,shape,1);
+    const large=C.resizeTable(t,'se',10000,10000), small=C.resizeTable(t,'se',-10000,-10000);
+    assert.ok(large.w<=500 && large.h<=400);
+    assert.equal(small.w,30);assert.equal(small.h,shape==='round'?30:25);
+    if(shape==='round')assert.equal(large.w,large.h);
+    for (const x of [0,1200]) for (const y of [0,850]) for (const angle of [0,45,90,225]) {
+      const edge={...t,x,y,angle}, result=C.resizeTable(edge,'se',1000,1000);
+      assert.ok(result.x>=0 && result.x<=1200 && result.y>=0 && result.y<=850);
+      assert.ok(result.w>=30 && result.w<=500 && result.h>=25 && result.h<=400);
+    }
+  }
+  assert.throws(()=>C.resizeTable(C.makeTable('T'),'bad',1,1));
+  assert.throws(()=>C.resizeTable(C.makeTable('T'),'se',Infinity,1));
+});
+test('resizing moves seats with furniture and survives save/reopen without changing assignments or rules', () => {
+  const s=C.demo(), before=C.clone(s), t=s.tables[0], oldSeat=C.seatPosition(t,t.seats[0]);
+  s.pinned=[s.students[0].id];s.apart=[[s.students[0].id,s.students[4].id]];
+  Object.assign(t,C.resizeTable(t,'se',70,40));
+  assert.notDeepEqual(C.seatPosition(t,t.seats[0]),oldSeat);
+  assert.deepEqual(s.assignments,before.assignments);
+  assert.deepEqual(t.seats,before.tables[0].seats);
+  assert.deepEqual(C.validate(JSON.parse(JSON.stringify(s))),s);
+  assert.deepEqual(C.placementErrors(s),[]);
+});

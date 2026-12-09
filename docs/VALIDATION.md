@@ -1,5 +1,11 @@
 # Release validation
 
+## Version 0.3.0 — corner resizing
+
+Checked 9 December 2026. All 24 core tests pass. New checks cover all four corners across rectangular, oval and round tables at five rotations, opposite-corner anchoring, dimension/coordinate limits, circle proportions, seat identity and assignment preservation, and save/reopen validation. Syntax checks and the standalone build pass.
+
+Chromium automation against source and built HTML via localhost passed rectangle, round table, oval table and single-desk drags; rotated resizing; one-step Undo; Escape cancellation; keyboard resizing; and absence of handles in Seating mode and print media. The selected round-table layout was also visually inspected. Physical touch hardware and Safari/Windows browser interactions remain untested for this feature. Earlier coverage and direct-file limitations are recorded below.
+
 ## Version 0.2.0 — teacher-confirmed keep-apart exceptions
 
 Checked 9 December 2026 with fictional students. All 21 core tests pass, including explicit overrides, both sides of a swap, empty and unseated placements, retained rules after save/reopen, shuffle enforcement, incremental conflict repair, and rejection of pin/identity/assignment violations. Syntax checks and standalone build pass.
