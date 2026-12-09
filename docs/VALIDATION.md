@@ -1,5 +1,13 @@
 # Release validation
 
+## Version 0.3.4 — interrupted room drags
+
+Reproduced a snap-back by dragging a table in a fresh room, releasing pointer capture before mouse-up, and moving the pointer again. The old handler restored the initial layout. Normal repeated drags did not reproduce the user-reported intermittent trigger, so the cause of capture loss on the user's machine remains unconfirmed.
+
+The same induced capture-loss check now preserves the last visible room edit as one Undo step. Chromium checks passed against source and built HTML via localhost: ordinary repeated drags, capture loss and Undo, Escape rollback, explicit pointer-cancel rollback, ignoring cancellation from a different pointer, interrupted resizing, and preserving seating after an interrupted student drag. All 25 core tests, syntax checks and standalone build pass. Physical touch hardware and Safari/Windows interactions were not tested for this change.
+
+Regression procedure: start a room drag, move the table, call `room.releasePointerCapture(pointerId)` for that active pointer, then move/release the mouse. The table must stay at its last position, and one Undo must restore its starting position. Escape and `pointercancel` for the active pointer must still restore the starting position.
+
 ## Version 0.3.3 — student list scroll cue
 
 All 25 core tests, syntax checks and standalone build pass. Chromium checks against source and built HTML via localhost passed: partial next row, clickable More students chevron, hiding the cue at the bottom and for short lists, restoring it after scrolling up or adding students, preserving scroll position when selecting a student, keyboard scrolling, narrow viewport and switching workspace modes. The desktop sidebar was visually inspected. This UI change has not been checked on physical touch hardware or in Safari/Windows browsers.

@@ -276,7 +276,7 @@ Help me try the result in my browser with fictional data, check the downloadable
     renderRoom();
   });
   function endGesture(e, cancelled = false) {
-    if (!gesture) return;
+    if (!gesture || (e.pointerId !== undefined && e.pointerId !== gesture.pointerId)) return;
     const g = gesture; gesture = null; clearTimeout(g.timer);
     if (room.hasPointerCapture(g.pointerId)) room.releasePointerCapture(g.pointerId);
     suppressClick = true; setTimeout(() => { suppressClick = false; }, 100);
@@ -302,7 +302,13 @@ Help me try the result in my browser with fictional data, check the downloadable
     }
   }
   room.addEventListener('pointerup', e => endGesture(e)); room.addEventListener('pointercancel', e => endGesture(e,true));
-  room.addEventListener('lostpointercapture', e => { if (gesture && !room.hasPointerCapture(gesture.pointerId)) endGesture(e, true); });
+  room.addEventListener('lostpointercapture', e => {
+    if (!gesture || e.pointerId !== gesture.pointerId || room.hasPointerCapture(gesture.pointerId)) return;
+    // Capture loss is not an explicit cancellation. Keep the last visible room
+    // edit as one undoable move; a student drag still needs a deliberate drop.
+    if (mode === 'room' && gesture.active) endGesture(e);
+    else endGesture(e, true);
+  });
   $('seatingMode').onclick = () => setMode('seating'); $('roomMode').onclick = () => setMode('room');
   $('className').onchange = e => { if (e.target.value.trim()) { remember(); state.name = e.target.value.trim(); changed(); } else render(); };
   $('undoBtn').onclick = () => { if (!history.length) return; state = history.pop(); dirty=true; clearSelection(); changed('Last change undone.'); };
