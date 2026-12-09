@@ -4,9 +4,9 @@
 
 **[Download for Windows or Mac](https://github.com/dougdyson/classroom-seating/releases/latest/download/Tablemates-offline.zip)**
 
-![Tablemates seating plan showing 22 fictional students at six tables, two empty chairs, and classroom landmarks.](docs/images/tablemates-seating-plan.png)
+![Tablemates seating plan showing 20 fictional students at six tables, four empty chairs, and classroom landmarks.](docs/images/tablemates-seating-plan.png)
 
-*A sample class with 22 fictional students and two empty chairs. Make the tables and seats match your own room.*
+*A sample class with 20 fictional students and four empty chairs. Make the tables and seats match your own room.*
 
 ## What you can do
 
