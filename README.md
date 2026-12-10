@@ -52,6 +52,12 @@ Next time, use your bookmark or double-click the desktop shortcut, then choose *
 
 Keep that file somewhere private and approved by your school. Some folders on your computer may automatically copy files to cloud storage. Use pretend names when asking an AI for help, and never post a real class file publicly.
 
+### Share with a co-teacher
+
+Each teacher can use the free app. To share a seating plan, send the saved class file using your school's approved method. Your colleague opens it with **Open class**.
+
+Each copy is separate: changes made by one teacher do not automatically appear for the others. Agree who has the latest version before making changes.
+
 ### Update Tablemates
 
 Tablemates does not update automatically. Refreshing the app opens the same downloaded copy. To get a new version:
@@ -65,12 +71,6 @@ Tablemates does not update automatically. Refreshing the app opens the same down
 If you put the updated app in a different folder, or your bookmark or shortcut still opens the old copy, create a new one using [Keep it handy](#keep-it-handy).
 
 **For this update:** earlier class files open in Tablemates 0.4.0. Newly saved files include the added rules and activity groups and need 0.4.0 or later. Ask co-teachers to update their app before opening a new file you share.
-
-### Share with a co-teacher
-
-Each teacher can use the free app. To share a seating plan, send the saved class file using your school's approved method. Your colleague opens it with **Open class**.
-
-Each copy is separate: changes made by one teacher do not automatically appear for the others. Agree who has the latest version before making changes.
 
 ## Customize the app with your own changes
 
