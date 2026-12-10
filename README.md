@@ -58,7 +58,7 @@ Each teacher can use the free app. To share a seating plan, send the saved class
 
 Each copy is separate: changes made by one teacher do not automatically appear for the others. Agree who has the latest version before making changes.
 
-### Update Tablemates
+## Update Tablemates
 
 Tablemates does not update automatically. Refreshing the app opens the same downloaded copy. To get a new version:
 
