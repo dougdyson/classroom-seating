@@ -148,4 +148,4 @@ The teacher webpage is generated from this README, so wording and screenshots st
 
 ## License
 
-Copyright 2026 [Doug Dyson](https://www.linkedin.com/in/douglasdyson/). Licensed under the **Apache License, Version 2.0**. See [LICENSE](LICENSE). The source, examples, documentation, and our distributable app use this license. Tablemates is an independent project.
+Copyright 2026 <a href="https://www.linkedin.com/in/douglasdyson/" target="_blank" rel="noopener noreferrer">Doug Dyson</a>. Licensed under the **Apache License, Version 2.0**. See [LICENSE](LICENSE). The source, examples, documentation, and our distributable app use this license. Tablemates is an independent project.
