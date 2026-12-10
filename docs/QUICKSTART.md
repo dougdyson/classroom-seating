@@ -4,7 +4,7 @@ TABLEMATES — START HERE
    If it opens as text, choose Open with and select Chrome, Edge, Firefox or Safari.
 2. The first room uses fictional students. Try selecting a student and then
    another seat. A green + means a move; blue swap arrows mean a valid swap.
-   Amber ! means a keep-apart exception: review the warning, then choose
+   Amber ! means a student rule exception: review the warning, then choose
    Move anyway or Swap anyway if needed. Rules stay saved for future shuffles.
    The plan keeps a visible warning. Undo restores the previous seating.
 3. Choose New class to begin your own room, or adapt the example.
@@ -12,12 +12,27 @@ TABLEMATES — START HERE
    size, shape, label, and rotation. Drag its corner handles to resize it; round
    tables stay round. Escape cancels a drag, and Undo restores the previous size.
    Landmarks also have corner handles. Select or drag individual seats.
-5. Seating: paste names or import CSV, set keep-apart rules, and Shuffle seats.
-6. Save class downloads your private class file. Open class restores it.
+5. Seating: paste names or import CSV, set Keep apart or Keep together under Student rules, and Shuffle seats.
+   Optional: enter Gender labels under the roster, then turn on Balance genders.
+   Use consistent labels or leave them blank; nothing is inferred from names.
+6. Groups: choose a number of groups or maximum group size, then Make groups.
+   The roster and student rules are shared; classroom seating stays unchanged.
+   Select a name and another member to swap, or an open place to move.
+   Group names can be edited. Print groups prints the activity groups.
+7. Save class downloads your private class file. Open class restores it.
    Nothing is automatically retained after closing. Save before leaving.
-7. Share a saved class file with a co-teacher only through your school's approved
+8. Share a saved class file with a co-teacher only through your school's approved
    method. Files contain student names and rules. Copies do not sync.
-8. Print chart opens your browser print dialog; choose paper or Save as PDF.
+9. Print chart opens your browser print dialog; choose paper or Save as PDF.
+
+Save class keeps both plans, student rules, and optional gender labels. Labels
+are not printed. Earlier class files open here; new saves need Tablemates 0.4.0
+or later. Keep your original file as a backup and update co-teachers’ apps.
+
+KEEP TOGETHER means the same table or group, including linked pairs. If a linked
+set cannot fit, choose larger groups or tables, or review the rules.
+BALANCE GENDERS aims for the class’s proportions while respecting rules and pins.
+An uneven result is explained. Students with blank labels are still included.
 
 NEW TABLE FOR EVERYONE means a different table from the current plan before each
 shuffle. Unpin students to enable this requirement. If it cannot work, the app

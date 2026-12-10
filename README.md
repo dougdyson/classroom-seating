@@ -1,6 +1,6 @@
 # Tablemates
 
-**A little room for everyone.** A free seating planner that helps you arrange your classroom, keep students apart when needed, and make quick changes during the day.
+**A little room for everyone.** A free seating planner that helps you arrange your classroom, keep students together or apart, and make activity groups for PE, projects, and more.
 
 **[Download for Windows or Mac](https://github.com/dougdyson/classroom-seating/releases/latest/download/Tablemates-offline.zip)**
 
@@ -12,8 +12,11 @@
 
 - **Make the room look like yours.** Add rectangular, round or oval tables, or individual desks. Move them into place, then select a table or desk and drag a corner handle to resize it. Round tables stay round. Position the chairs, and mark the door, whiteboard and teacher's desk. Landmarks have corner handles too.
 - **Add your class.** Paste a list of names, or import a list saved from a spreadsheet as a CSV file. You can rename students or add and remove them later.
-- **Move or swap students.** Select a student, then choose a highlighted seat. You can also drag them. The app checks the rules for both students before a swap. If a move or swap breaks a keep-apart rule, the app explains the conflict and asks you to confirm.
+- **Move or swap students.** Select a student, then choose a highlighted seat. You can also drag them. The app checks the rules for both students before a swap. If a move or swap breaks a keep-apart or keep-together rule, the app explains the conflict and asks you to confirm.
 - **Keep students at different tables.** Choose pairs who should sit apart. This means separate tables, rather than just separate chairs at the same table. If you need an exception, choose **Move anyway** or **Swap anyway** after reviewing the warning. The rule stays saved for future shuffles.
+- **Keep students together.** Choose **Keep together** under **Student rules**. They will share a table or activity group. Linked pairs stay together as a larger group too. If they cannot fit, or another rule says they must be apart, the app explains what needs changing.
+- **Balance genders when helpful.** Open **Gender labels (optional)** under your student list. Enter labels yourself, using consistent wording, or leave them blank. Turn on **Balance genders** before generating seats or groups. The app aims for your class’s proportions while keeping student rules and seat pins. It explains when the result is uneven. Blank labels are never guessed, and everyone is included.
+- **Make activity groups.** Choose the **Groups** tab, then a number of groups or a maximum group size. Your roster and keep-apart/together rules are shared with seating. Select **Make groups** or **Reshuffle groups**. Select a name and then another group member to swap, or an open place to move. Rename groups, undo changes, and choose **Print groups**. Your classroom seating stays in place; seat pins and the new-table option do not apply to activity groups.
 - **Keep a particular seat.** Pin a student to their seat to leave them in place when you shuffle the others.
 - **Give everyone a new table.** Turn on **New table for everyone** before shuffling. Each seated student moves away from their current table. Unpin students first; someone who must stay in one seat cannot also change tables.
 - **Undo a change or print a chart.** Use **Undo** to step back, or **Print chart** for paper or a PDF.
@@ -46,7 +49,9 @@ Next time, use your bookmark or double-click the desktop shortcut, then choose *
 
 ### Save your work
 
-**Choose Save class before you close the app. It does not save automatically.** This downloads a class file with your room, students, seats and rules. Next time, open Tablemates and choose **Open class** to pick up where you left off.
+**Choose Save class before you close the app. It does not save automatically.** This downloads a class file with your room, students, seats, student rules, optional gender labels, and activity groups. Gender labels are kept out of printed charts and group lists. Next time, open Tablemates and choose **Open class** to pick up where you left off.
+
+**Updating from an earlier version?** Your existing class file opens in this version. Newly saved files include the new features and need Tablemates 0.4.0 or later. Keep your original file as a backup, and give co-teachers the updated app when sharing a new file.
 
 Keep that file somewhere private and approved by your school. Some folders on your computer may automatically copy files to cloud storage. Use pretend names when asking an AI for help, and never post a real class file publicly.
 
@@ -80,7 +85,7 @@ Work on my own copy or branch and keep an unchanged working backup. Check whethe
 
 The app must run locally on Windows and macOS without accounts, a server, external scripts, telemetry or runtime AI. Do not add hosting, syncing, attendance, paid services or dependencies without explaining the implications and getting agreement. Never ask me to paste student names, class files, seating rules about real children, credentials or other private data into this chat or a public repository. Use fictional students for every example and test.
 
-Source: src/core.js holds validation, import, move/swap and shuffle logic; src/app.js is the interface; src/styles.css is presentation; index.html is the shell. npm test checks core behavior; npm run check checks syntax; npm run build creates dist/Tablemates.html, a single-file offline app. Node is needed for development commands, not for teachers running the downloaded HTML. If you cannot run a check, say so; do not claim it passed. Changes must preserve unique student assignments, seat capacity and pins. Keep-apart exceptions require explicit confirmation for each manual move or swap, remain visibly flagged, and never remove the saved rules. Shuffles must still obey every saved rule. “New table” means different from the arrangement immediately before a shuffle. No silent rule relaxation or partial failed shuffle.
+Source: src/core.js holds validation, import, move/swap and shuffle logic; src/app.js is the interface; src/styles.css is presentation; index.html is the shell. npm test checks core behavior; npm run check checks syntax; npm run build creates dist/Tablemates.html, a single-file offline app. Node is needed for development commands, not for teachers running the downloaded HTML. If you cannot run a check, say so; do not claim it passed. Changes must preserve unique student assignments, seat capacity and pins. Keep-apart and keep-together exceptions require explicit confirmation for each manual move or swap, remain visibly flagged, and never remove the saved rules. Shuffles and generated groups must still obey every saved student rule. Activity-group placements stay separate from seating. Gender labels are optional and never inferred; balancing is best effort and cannot override hard rules or pins. “New table” means different from the arrangement immediately before a shuffle. No silent rule relaxation or partial failed shuffle.
 
 Help me try the result in my browser with fictional data, check the downloadable offline version, and learn how to undo the change. Finish with the changed files, checks actually performed, any limitations, and clear steps to open and save the working version. Success means both a working customization and a positive first learning experience.
 ```
@@ -95,7 +100,9 @@ Designed for current desktop Chrome, Edge, Firefox, and Safari on Windows/macOS.
 
 This MVP supports up to 80 students, 20 tables (16 seats per table), and 30 landmarks. Names can repeat; add an initial so people can tell students apart. Layout positions are approximate, not to scale; keep seats and labels within the room and avoid overlap. Rules operate at table level; seat adjacency is not yet modeled. There is no attendance, student photo storage, cloud sync, calendar, historical table-rotation balancing, or school-system integration.
 
-The bounded constraint solver never applies a partial or failed shuffle. It distinguishes a proved impossible arrangement from a search limit. New keep-apart rules can create a visible draft conflict; shuffle or change seating before using the plan. Manual moves offer a confirmation dialog for keep-apart exceptions, including conflicts involving either student in a swap. Conflicts remain visible in both workspace modes and after saving/reopening; rules are retained for future shuffles. Pins still require explicit unpinning, and invalid or duplicate assignments cannot be overridden. Printing warns about unseated students or rule conflicts.
+Activity groups support up to 80 students. Choosing a number of groups gives sizes that differ by at most one; choosing a maximum group size leaves room for keep-together sets and may produce uneven sizes. Linked students are assigned as a unit. Gender balancing uses case-insensitive teacher-entered labels and a bounded improvement search; it does not guarantee an optimal result. Blank labels are included as an unspecified category for distribution, never inferred or treated as a named gender.
+
+The bounded constraint solver never applies a partial or failed shuffle. It distinguishes a proved impossible arrangement from a search limit. New keep-apart rules can create a visible draft conflict; shuffle or change seating before using the plan. Manual moves offer a confirmation dialog for keep-apart or keep-together exceptions, including conflicts involving either student in a swap. Conflicts remain visible in both workspace modes and after saving/reopening; rules are retained for future shuffles. Pins still require explicit unpinning, and invalid or duplicate assignments cannot be overridden. Printing warns about unseated students or rule conflicts.
 
 
 ### Working on the code
@@ -115,7 +122,7 @@ The optional development preview prints `http://127.0.0.1:4173`. Production use 
 
 | File | Purpose |
 | --- | --- |
-| `src/core.js` | Class schema, CSV parsing, placement validation, moves, randomized constraint search |
+| `src/core.js` | Class schema, CSV parsing, seating/group validation, moves, shared constraint search |
 | `src/app.js` | UI state, rendering, local file actions and pointer/touch interactions |
 | `src/styles.css` | Responsive and print layout |
 | `index.html` | App shell and dialogs |

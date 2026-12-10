@@ -17,7 +17,7 @@ Work on my own copy or branch and keep an unchanged working backup. Check whethe
 
 The app must run locally on Windows and macOS without accounts, a server, external scripts, telemetry or runtime AI. Do not add hosting, syncing, attendance, paid services or dependencies without explaining the implications and getting agreement. Never ask me to paste student names, class files, seating rules about real children, credentials or other private data into this chat or a public repository. Use fictional students for every example and test.
 
-Source: src/core.js holds validation, import, move/swap and shuffle logic; src/app.js is the interface; src/styles.css is presentation; index.html is the shell. npm test checks core behavior; npm run check checks syntax; npm run build creates dist/Tablemates.html, a single-file offline app. Node is needed for development commands, not for teachers running the downloaded HTML. If you cannot run a check, say so; do not claim it passed. Changes must preserve unique student assignments, seat capacity and pins. Keep-apart exceptions require explicit confirmation for each manual move or swap, remain visibly flagged, and never remove the saved rules. Shuffles must still obey every saved rule. “New table” means different from the arrangement immediately before a shuffle. No silent rule relaxation or partial failed shuffle.
+Source: src/core.js holds validation, import, move/swap and shuffle logic; src/app.js is the interface; src/styles.css is presentation; index.html is the shell. npm test checks core behavior; npm run check checks syntax; npm run build creates dist/Tablemates.html, a single-file offline app. Node is needed for development commands, not for teachers running the downloaded HTML. If you cannot run a check, say so; do not claim it passed. Changes must preserve unique student assignments, seat capacity and pins. Keep-apart and keep-together exceptions require explicit confirmation for each manual move or swap, remain visibly flagged, and never remove the saved rules. Shuffles and generated groups must still obey every saved student rule. Activity-group placements stay separate from seating. Gender labels are optional and never inferred; balancing is best effort and cannot override hard rules or pins. “New table” means different from the arrangement immediately before a shuffle. No silent rule relaxation or partial failed shuffle.
 
 Help me try the result in my browser with fictional data, check the downloadable offline version, and learn how to undo the change. Finish with the changed files, checks actually performed, any limitations, and clear steps to open and save the working version. Success means both a working customization and a positive first learning experience.`;
   $('handover').value = prompt;
@@ -33,19 +33,77 @@ Help me try the result in my browser with fictional data, check the downloadable
     const url = URL.createObjectURL(new Blob([content], { type })), a = document.createElement('a');
     a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
+  function renderRules(options) {
+    return `<section class="side-section"><h2>Student rules</h2><p class="subtle">These rules apply to tables and activity groups. You can confirm an exception when moving someone yourself.</p><label class="field">Rule<select id="ruleKind"><option value="apart">Keep apart</option><option value="together">Keep together</option></select></label><label class="field">Student<select id="apartA"><option value="">Choose student</option>${options}</select></label><label class="field">With student<select id="apartB"><option value="">Choose student</option>${options}</select></label><button data-action="add-rule" class="full">Add rule</button>${['apart','together'].map(kind=>state[kind].map(([a,b],i)=>`<div class="rule"><span><b>${kind==='apart'?'Keep apart':'Keep together'}</b><br>${esc(nameOf(a))} + ${esc(nameOf(b))}</span><button class="icon-button quiet" data-remove-rule="${i}" data-rule-kind="${kind}" aria-label="Remove ${kind==='apart'?'keep-apart':'keep-together'} rule for ${esc(nameOf(a))} and ${esc(nameOf(b))}">×</button></div>`).join('')).join('')}</section>`;
+  }
+  function renderRoster() {
+    return `<section class="side-section"><h2>Your students <span class="count">${state.students.length}</span></h2><button data-action="open-roster" class="full">Paste or import names</button><ul id="studentRoster" class="roster-list" tabindex="0" aria-label="Class students">${state.students.map(s=>`<li class="roster-row ${selectedStudent===s.id?'selected':''}"><button class="person-name" data-student="${s.id}" title="Select ${esc(s.name)}">${esc(s.name)}<small>${mode==='groups' ? (C.groupLocations(state.grouping.groups).has(s.id)?'':' · needs a group') : (state.pinned.includes(s.id)?' · pinned':C.studentSeat(state,s.id)?'':' · needs a seat')}</small></button><button class="icon-button quiet" data-rename="${s.id}" aria-label="Rename ${esc(s.name)}">✎</button><button class="icon-button quiet" data-remove-student="${s.id}" aria-label="Remove ${esc(s.name)}">×</button></li>`).join('')}</ul><button id="moreStudents" class="roster-more" aria-controls="studentRoster">More students <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 5 5 5 5-5"/></svg></button><button data-action="gender-labels" class="quiet full">Gender labels (optional)</button></section>`;
+  }
+  function balanceControl(checked) {
+    return `<label class="check-label"><input type="checkbox" id="balanceCheck" ${checked?'checked':''}><span>Balance genders<small>Aim for the class’s proportions. Keep-apart and keep-together rules come first.</small></span></label>`;
+  }
+  function currentLocations() {
+    return mode==='groups' ? C.groupLocations(state.grouping.groups) : new Map(Object.entries(state.assignments).map(([seat,id])=>[id,C.tableForSeat(state,seat)]));
+  }
+  function groupDestination(group) {
+    if(group.students.length>=group.capacity)return '';
+    const result=selectedStudent?C.moveGroup(state,selectedStudent,group.id):null;
+    const available=result?.ok||result?.requiresOverride;
+    return `<button data-group-target="${group.id}" class="full group-destination ${result?.ok?'valid':result?.requiresOverride?'exception':''}" ${available?'':'disabled'}>${selectedStudent?`Move here${result?.requiresOverride?' — confirm exception':''}`:`${group.capacity-group.students.length} open ${group.capacity-group.students.length===1?'place':'places'}`}</button>`;
+  }
+  function renderGroups() {
+    const groups=state.grouping.groups;
+    $('groupBoard').innerHTML=groups.length ? groups.map(g=>`<section class="activity-group"><h2><input data-group-label="${g.id}" value="${esc(g.label)}" maxlength="40" aria-label="Group name"><span>${g.students.length} / ${g.capacity}</span></h2><ul>${g.students.map(id=>{
+      const result=selectedStudent&&id!==selectedStudent?C.moveGroup(state,selectedStudent,g.id,id):null;
+      return `<li><button data-group-student="${id}" class="group-student ${id===selectedStudent?'selected':result?.ok?'valid':result?.requiresOverride?'exception':''}">${esc(nameOf(id))}${result?.requiresOverride?' <span aria-label="Confirmation needed">!</span>':''}</button></li>`;
+    }).join('')}</ul>${groupDestination(g)}</section>`).join('') : '<div class="groups-empty"><h2>Make groups for your next activity</h2><p>Choose a number of groups or a maximum group size, then select <b>Make groups</b>.</p><p>Your students and rules are shared. Your classroom seating stays as it is.</p></div>';
+  }
+  function offerOverride(result, pending, description) {
+    pendingMove=pending;
+    $('overrideSummary').textContent=description;
+    $('overrideConflicts').innerHTML=result.conflicts.map(message=>`<li>${esc(message)}</li>`).join('');
+    $('confirmOverrideBtn').textContent=result.swap?'Swap anyway':'Move anyway';
+    $('overrideDialog').showModal();
+  }
+  function targetGroup(targetId, otherId=null) {
+    if(!selectedStudent)return;
+    const result=C.moveGroup(state,selectedStudent,targetId,otherId);
+    if(result.requiresOverride){offerOverride(result,{type:'groups',studentId:selectedStudent,targetId,otherId},`This ${result.swap?'swap':'move'} would leave these activity-group rule conflicts:`);return;}
+    if(!result.ok){say(result.reason,true);return;}
+    applyGroupMove(result);
+  }
+  function applyGroupMove(result) {
+    remember();state.grouping.groups=result.groups;clearSelection();changed(result.conflicts.length?'Group rule exception confirmed. Rules are still saved; Undo is available.':'Activity groups updated. Classroom seating is unchanged.');
+  }
+  function openGenderLabels() {
+    $('genderFields').innerHTML=state.students.length?state.students.map(s=>`<label class="gender-field"><span>${esc(s.name)}</span><input data-gender="${s.id}" value="${esc(s.gender||'')}" list="genderSuggestions" maxlength="32" placeholder="Not set" aria-label="Gender label for ${esc(s.name)}"></label>`).join(''):'<p>Add your students first.</p>';
+    $('genderDialog').showModal();
+  }
+
   function render() {
     $('className').value = state.name;
     $('fileStatus').textContent = example ? 'Fictional example · try a move, or add your class.' : dirty ? 'Unsaved changes · save a class file to keep your work.' : 'Class file ready · changes stay here until you save again.';
     $('undoBtn').disabled = !history.length;
     $('seatingMode').setAttribute('aria-pressed', mode === 'seating'); $('roomMode').setAttribute('aria-pressed', mode === 'room');
-    $('roomTitle').textContent = mode === 'room' ? 'Room designer' : 'Seating plan';
-    const count = C.seatList(state).length, seated = Object.keys(state.assignments).length;
-    $('roomStats').textContent = `${state.tables.length} tables · ${seated} / ${state.students.length} students seated · ${count - seated} empty seats`;
-    const conflicts = C.placementErrors(state);
-    $('ruleWarnings').hidden = !conflicts.length;
-    $('ruleWarnings').innerHTML = conflicts.length ? `<strong>Keep-apart conflicts in this plan</strong><ul>${conflicts.map(message => `<li>${esc(message)}</li>`).join('')}</ul><p>You can keep this arrangement as an exception. The rules are still saved and will apply to the next shuffle.</p>` : '';
-    renderSidebar(); renderRoom(); renderSelection();
+    $('groupsMode').setAttribute('aria-pressed', mode === 'groups');
+    document.body.classList.toggle('groups-mode', mode === 'groups');
+    $('printBtn').textContent = mode === 'groups' ? 'Print groups' : 'Print chart';
+    $('roomTitle').textContent = mode === 'groups' ? 'Activity groups' : mode === 'room' ? 'Room designer' : 'Seating plan';
+    document.querySelector('.room-panel').setAttribute('aria-label',mode==='groups'?'Activity groups':'Classroom seating plan');
+    document.querySelector('.canvas-scroll').hidden=mode==='groups';
+    document.querySelector('.room-key').hidden=mode==='groups';
+    $('groupBoard').hidden=mode!=='groups';
+    const count=C.seatList(state).length,seated=Object.keys(state.assignments).length,grouped=C.groupLocations(state.grouping.groups).size;
+    $('roomStats').textContent=mode==='groups'?`${state.grouping.groups.length} groups · ${grouped} / ${state.students.length} students grouped · classroom seating unchanged`:`${state.tables.length} tables · ${seated} / ${state.students.length} students seated · ${count-seated} empty seats`;
+    const conflicts=mode==='groups'?C.groupErrors(state):C.placementErrors(state);
+    $('ruleWarnings').hidden=!conflicts.length;
+    $('ruleWarnings').innerHTML=conflicts.length?`<strong>Student rule conflicts in this plan</strong><ul>${conflicts.map(message=>`<li>${esc(message)}</li>`).join('')}</ul><p>The rules stay saved. Generate a new plan or adjust placements to resolve these conflicts.</p>`:'';
+    const balanceOn=mode==='groups'?state.grouping.balanceGender:state.balanceGender;
+    $('balanceStatus').hidden=!balanceOn||mode==='room';
+    $('balanceStatus').textContent=balanceOn?C.balanceReport(state,currentLocations()).message:'';
+    renderSidebar(); if(mode==='groups')renderGroups();else renderRoom(); renderSelection();
   }
+
   function updateRosterScrollCue() {
     const list = $('studentRoster'), cue = $('moreStudents');
     if (!list || !cue) return;
@@ -61,8 +119,9 @@ Help me try the result in my browser with fictional data, check the downloadable
       $('sideContent').innerHTML = `<section class="side-section"><h2>Build your room</h2><p class="subtle">Click to add furniture, then drag it into place. Move seats individually to match your tables.</p><div class="palette"><button data-add-table="rectangle"><i class="shape-icon"></i>Rectangle</button><button data-add-table="round"><i class="shape-icon round"></i>Round table</button><button data-add-table="oval"><i class="shape-icon oval"></i>Oval table</button><button data-add-table="desk"><i class="shape-icon"></i>Single desk</button></div><h3 style="margin-top:20px">Room landmarks</h3><div class="palette"><button data-add-mark="board">Whiteboard</button><button data-add-mark="door">Door</button><button data-add-mark="desk">Teacher’s desk</button><button data-add-mark="label">Label</button></div></section><section class="side-section">${obj ? `<h2>${seat ? 'Seat position' : 'Edit furniture'}</h2>${seat ? `<p class="subtle">Drag this seat to its place around ${esc(obj.label)}. It stays attached when you move the table.</p><button data-action="remove-seat" class="danger full">Remove this seat</button><button data-action="select-table" class="full" style="margin-top:8px">Edit its table</button>` : `<label class="field">Label<input data-property="label" value="${esc(obj.label)}" maxlength="40"></label><div class="pair"><label class="field">Width<input type="number" data-property="w" value="${obj.w}" min="30" max="500"></label><label class="field">Depth<input type="number" data-property="h" value="${obj.h}" min="25" max="400"></label></div><div class="pair"><label class="field">Left / right<input type="number" data-property="x" value="${Math.round(obj.x)}" min="0" max="1200"></label><label class="field">Up / down<input type="number" data-property="y" value="${Math.round(obj.y)}" min="0" max="850"></label></div><label class="field">Rotation (degrees)<input type="number" data-property="angle" value="${obj.angle}" min="0" max="360" step="15"></label>${isTable(obj) ? `<label class="field">Table shape<select data-property="shape"><option value="rectangle" ${obj.shape === 'rectangle' ? 'selected' : ''}>Rectangle</option><option value="round" ${obj.shape === 'round' ? 'selected' : ''}>Round</option><option value="oval" ${obj.shape === 'oval' ? 'selected' : ''}>Oval</option></select></label><p class="subtle">${obj.seats.length} seats · drag a corner handle to resize. The same seats move with the table.</p><button data-action="add-seat" class="full">Add a seat</button><button data-action="reset-seats" class="full" style="margin-top:8px">Space seats evenly</button>` : ''}<div class="pair" style="margin-top:12px"><button data-action="duplicate-object">Duplicate</button><button data-action="delete-object" class="danger">Remove</button></div>`}` : '<div class="inspector-note">Select a table, seat, or landmark to change its size, position, and label. Select a table to add seats. Select a table or landmark and drag its corner handles to resize it.</div>'}</section><section class="side-section"><p class="subtle">Layout is approximate, not to scale. Leave enough space for student names. Undo is available after every edit.</p></section>`;
       return;
     }
-    const options = state.students.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
-    $('sideContent').innerHTML = `<section class="side-section"><h2>A fresh arrangement</h2><button id="shuffleBtn" class="primary full">Shuffle seats</button><label class="check-label"><input type="checkbox" id="newTableCheck" ${newTable ? 'checked' : ''}><span>New table for everyone<small>Every seated student changes tables from the current plan.</small></span></label></section><section class="side-section"><h2>Your students <span class="count">${state.students.length}</span></h2><button data-action="open-roster" class="full">Paste or import names</button><ul id="studentRoster" class="roster-list" tabindex="0" aria-label="Class students">${state.students.map(s => `<li class="roster-row ${selectedStudent === s.id ? 'selected' : ''}"><button class="person-name" data-student="${s.id}" title="Select ${esc(s.name)}">${esc(s.name)}${state.pinned.includes(s.id) ? ' · pinned' : ''}<small>${C.studentSeat(state, s.id) ? '' : ' · needs a seat'}</small></button><button class="icon-button quiet" data-rename="${s.id}" aria-label="Rename ${esc(s.name)}">✎</button><button class="icon-button quiet" data-remove-student="${s.id}" aria-label="Remove ${esc(s.name)}">×</button></li>`).join('')}</ul><button id="moreStudents" class="roster-more" aria-controls="studentRoster">More students <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 5 5 5 5-5"/></svg></button></section><section class="side-section"><h2>Keep at different tables</h2><p class="subtle">Shuffles keep these pairs at separate tables. For a manual move or swap, you can confirm an exception.</p><label class="field">Student<select id="apartA"><option value="">Choose a student</option>${options}</select></label><label class="field">Keep apart from<select id="apartB"><option value="">Choose a student</option>${options}</select></label><button data-action="add-rule" class="full">Add keep-apart rule</button>${state.apart.map(([a, b], i) => `<div class="rule"><span>${esc(nameOf(a))} + ${esc(nameOf(b))}</span><button class="icon-button quiet" data-remove-rule="${i}" aria-label="Remove rule for ${esc(nameOf(a))} and ${esc(nameOf(b))}">×</button></div>`).join('')}</section>`;
+    const options=state.students.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+    const setup=mode==='groups'?`<section class="side-section"><h2>Groups for any activity</h2><label class="field">Arrange by<select id="groupMode"><option value="count" ${state.grouping.mode==='count'?'selected':''}>Number of groups</option><option value="size" ${state.grouping.mode==='size'?'selected':''}>Maximum students per group</option></select></label><label class="field">${state.grouping.mode==='count'?'How many groups?':'Maximum group size'}<input id="groupValue" type="number" min="1" max="80" step="1" value="${state.grouping.value}"></label><p class="subtle">We aim for similar group sizes; your rules may require uneven groups. Table pins and “New table” apply only to seating.</p>${balanceControl(state.grouping.balanceGender)}<button id="makeGroupsBtn" class="primary full">${state.grouping.groups.length?'Reshuffle groups':'Make groups'}</button></section>`:`<section class="side-section"><h2>A fresh arrangement</h2><button id="shuffleBtn" class="primary full">Shuffle seats</button><label class="check-label"><input type="checkbox" id="newTableCheck" ${newTable?'checked':''}><span>New table for everyone<small>Every seated student changes tables from the current plan.</small></span></label>${balanceControl(state.balanceGender)}</section>`;
+    $('sideContent').innerHTML=setup+renderRoster()+renderRules(options);
     const list = $('studentRoster');
     list.scrollTop = rosterScrollTop;
     list.addEventListener('scroll', updateRosterScrollCue, { passive: true });
@@ -102,71 +161,70 @@ Help me try the result in my browser with fictional data, check the downloadable
     room.innerHTML = svg;
   }
   function renderSelection() {
+    if(mode==='groups'){$('selectionBar').innerHTML=selectedStudent?`<p><b>${esc(nameOf(selectedStudent))}</b><small>Select a student in another group to swap, or an open place to move. Amber choices need confirmation.</small></p><button data-action="cancel">Done</button>`:'<p><b>Groups for PE, projects, and more.</b><small>Select a name to move or swap. Shared student rules apply; table pins do not. Save class keeps both plans.</small></p>';return;}
+
     if (mode === 'room') { $('selectionBar').innerHTML = '<p><b>Make this room yours.</b><small>Drag furniture to move it. Select a table or landmark, then drag a corner handle to resize it. Round tables stay round. Drag individual seats around a table.</small></p>'; return; }
     if (selectedStudent) {
       const pinned = state.pinned.includes(selectedStudent), seated = C.studentSeat(state, selectedStudent);
-      $('selectionBar').innerHTML = `<p><b>${esc(nameOf(selectedStudent))}</b><small>${pinned ? 'Pinned to this seat. Unpin to move.' : 'Green + moves. Blue ↔ swaps. Amber ! needs your confirmation to make a keep-apart exception.'}</small></p><div class="actions"><button data-action="pin" ${!seated ? 'disabled' : ''}>${pinned ? 'Unpin' : 'Pin seat'}</button><button data-action="unseat" ${!seated || pinned ? 'disabled' : ''}>Unseat</button><button data-action="cancel">Done</button></div>`;
+      $('selectionBar').innerHTML = `<p><b>${esc(nameOf(selectedStudent))}</b><small>${pinned ? 'Pinned to this seat. Unpin to move.' : 'Green + moves. Blue ↔ swaps. Amber ! needs your confirmation to make a student rule exception.'}</small></p><div class="actions"><button data-action="pin" ${!seated ? 'disabled' : ''}>${pinned ? 'Unpin' : 'Pin seat'}</button><button data-action="unseat" ${!seated || pinned ? 'disabled' : ''}>Unseat</button><button data-action="cancel">Done</button></div>`;
     } else $('selectionBar').innerHTML = '<p><b>A small change makes a big difference.</b><small>Tap a student, then a seat to move or swap. Or press and drag. Green and blue seats follow your rules. Amber ! seats need your confirmation for an exception.</small></p>';
   }
-  function selectStudent(id) { selectedStudent = id; renderRoom(); renderSelection(); renderSidebar(); say(''); }
+  function selectStudent(id) { selectedStudent = id; render(); say(''); }
   function targetSeat(id) {
     if (mode === 'room') { selectedSeat = id; selectedObject = C.tableForSeat(state, id); render(); return; }
     if (!selectedStudent) { if (state.assignments[id]) selectStudent(state.assignments[id]); return; }
     if (state.assignments[id] === selectedStudent) { clearSelection(); render(); return; }
     const result = C.move(state, selectedStudent, id);
-    if (result.requiresOverride) {
-      pendingMove = { studentId: selectedStudent, targetId: id };
-      $('overrideSummary').textContent = result.swap ? `Swapping ${nameOf(selectedStudent)} and ${nameOf(state.assignments[id])} would leave these keep-apart conflicts:` : `Moving ${nameOf(selectedStudent)} here would leave these keep-apart conflicts:`;
-      $('overrideConflicts').innerHTML = result.conflicts.map(message => `<li>${esc(message)}</li>`).join('');
-      $('confirmOverrideBtn').textContent = result.swap ? 'Swap anyway' : 'Move anyway';
-      $('overrideDialog').showModal();
-      return;
-    }
+    if (result.requiresOverride) { offerOverride(result,{type:'seating',studentId:selectedStudent,targetId:id},`This ${result.swap?'swap':'move'} would leave these seating rule conflicts:`); return; }
     if (!result.ok) { say(result.reason, true); return; }
     applyMove(selectedStudent, result);
   }
   function applyMove(studentId, result) {
     const name = nameOf(studentId);
     remember(); state.assignments = result.assignments; clearSelection();
-    changed(result.conflicts.length ? `${name} ${result.swap ? 'swapped seats' : 'moved'}. Keep-apart exception confirmed. Rules are still saved; Undo is available.` : result.swap ? `${name} swapped seats. Both students’ rules were checked.` : `${name} moved to an empty seat.`);
+    changed(result.conflicts.length ? `${name} ${result.swap ? 'swapped seats' : 'moved'}. Student rule exception confirmed. Rules are still saved; Undo is available.` : result.swap ? `${name} swapped seats. Both students’ rules were checked.` : `${name} moved to an empty seat.`);
   }
   $('overrideDialog').addEventListener('close', () => { pendingMove = null; });
   $('cancelOverrideBtn').onclick = () => $('overrideDialog').close();
   $('confirmOverrideBtn').onclick = () => {
     if (!pendingMove) return;
-    const { studentId, targetId } = pendingMove;
-    const result = C.move(state, studentId, targetId, { overrideKeepApart: true });
+    const { type, studentId, targetId, otherId } = pendingMove;
+    const result = type==='groups'?C.moveGroup(state,studentId,targetId,otherId,{overrideRules:true}):C.move(state,studentId,targetId,{overrideRules:true});
     $('overrideDialog').close(); pendingMove = null;
     if (!result.ok) { say(result.reason, true); return; }
-    applyMove(studentId, result);
+    if(type==='groups')applyGroupMove(result);else applyMove(studentId, result);
   };
   function prune() {
     const ids = new Set(state.students.map(s => s.id)), seats = new Set(C.seatList(state).map(s => s.id));
     for (const [k, v] of Object.entries(state.assignments)) if (!ids.has(v) || !seats.has(k)) delete state.assignments[k];
     state.pinned = state.pinned.filter(p => ids.has(p) && C.studentSeat(state, p));
     state.apart = state.apart.filter(pair => pair.every(p => ids.has(p)));
+    state.together = state.together.filter(pair => pair.every(p => ids.has(p)));
+    state.grouping.groups.forEach(g=>g.students=g.students.filter(id=>ids.has(id)));
   }
   function acceptRoster(replace) {
     try {
       const names = C.parseRoster($('rosterText').value);
       if (!names.length) throw new Error('Paste or import at least one student name.');
       if (!replace && state.students.length + names.length > 80) throw new Error('This MVP supports up to 80 students per class.');
-      if (replace && state.students.length && !confirm('Replace the roster? Existing assignments, pins and keep-apart rules will be cleared. You can Undo.')) return;
+      if (replace && state.students.length && !confirm('Replace the roster? Existing seating, activity groups, pins and student rules will be cleared. You can Undo.')) return;
       remember();
-      if (replace) { state.students = []; state.assignments = {}; state.pinned = []; state.apart = []; }
+      if (replace) { state.students = []; state.assignments = {}; state.pinned = []; state.apart = []; state.together = []; state.grouping.groups = []; }
       state.students.push(...names.map(name => ({ id: C.uid('student'), name })));
-      clearSelection(); $('rosterDialog').close(); changed(`${names.length} students ${replace ? 'loaded' : 'added'}. Shuffle to seat them, or select a name and an empty seat.`);
+      clearSelection(); $('rosterDialog').close(); changed(`${names.length} students ${replace ? 'loaded' : 'added'}. ${mode==='groups'?'Make groups to include them.':'Shuffle to seat them, or select a name and an empty seat.'}`);
     } catch (e) { $('rosterError').textContent = e.message; }
   }
   document.addEventListener('click', e => {
     const button = e.target.closest('button'); if (!button) return;
+    if(button.dataset.groupStudent){const id=button.dataset.groupStudent,group=state.grouping.groups.find(g=>g.students.includes(id));if(selectedStudent&&selectedStudent!==id)targetGroup(group.id,id);else if(selectedStudent===id){clearSelection();render();}else selectStudent(id);return;}
+    if(button.dataset.groupTarget){targetGroup(button.dataset.groupTarget);return;}
     if (button.dataset.student) { selectStudent(button.dataset.student); return; }
     if (button.dataset.rename) {
       const s = state.students.find(s => s.id === button.dataset.rename), name = window.prompt('Student name', s.name);
       if (name?.trim() && name.trim().length <= 80) { remember(); s.name = name.trim(); changed('Student renamed. Their rules and seat are preserved.'); } return;
     }
     if (button.dataset.removeStudent) { const id = button.dataset.removeStudent; if (!confirm(`Remove ${nameOf(id)} from this class? You can Undo.`)) return; remember(); state.students = state.students.filter(s => s.id !== id); prune(); clearSelection(); changed('Student removed.'); return; }
-    if (button.dataset.removeRule !== undefined) { remember(); state.apart.splice(Number(button.dataset.removeRule), 1); changed('Keep-apart rule removed.'); return; }
+    if (button.dataset.removeRule !== undefined) { remember(); state[button.dataset.ruleKind].splice(Number(button.dataset.removeRule), 1); changed('Student rule removed.'); return; }
     if (button.dataset.addTable) {
       if (state.tables.length >= 20) return say('This MVP supports up to 20 tables.', true);
       const type = button.dataset.addTable; remember(); const table = C.makeTable(`Table ${state.tables.length + 1}`, 600, 420, type === 'desk' ? 'rectangle' : type, type === 'desk' ? 1 : 4); if (type === 'desk') { table.w = 110; table.h = 65; } state.tables.push(table); selectedObject = table.id; selectedSeat = null; changed('Table added. Drag it into place.'); return;
@@ -176,16 +234,17 @@ Help me try the result in my browser with fictional data, check the downloadable
       const kind = button.dataset.addMark; remember(); const mark = { id: C.uid('mark'), kind, label: { board:'WHITEBOARD', door:'DOOR', desk:'TEACHER', label:'ROOM LABEL' }[kind], x:600, y:420, w:kind === 'door' ? 50 : 190, h:kind === 'door' ? 90 : 45, angle:0 }; state.landmarks.push(mark); selectedObject = mark.id; selectedSeat = null; changed('Room landmark added.'); return;
     }
     const action = button.dataset.action, obj = objectOf(selectedObject);
+    if (action === 'gender-labels') {openGenderLabels();return;}
     if (action === 'open-roster') { $('rosterText').value = ''; $('rosterError').textContent = ''; $('rosterDialog').showModal(); }
     if (action === 'cancel') { clearSelection(); render(); say(''); }
     if (action === 'pin' && selectedStudent) { remember(); state.pinned = state.pinned.includes(selectedStudent) ? state.pinned.filter(p => p !== selectedStudent) : [...state.pinned, selectedStudent]; changed('Pin updated. Pinned students keep their exact seat during ordinary shuffles.'); }
     if (action === 'unseat' && selectedStudent && !state.pinned.includes(selectedStudent)) { remember(); delete state.assignments[C.studentSeat(state, selectedStudent)]; changed('Student is now unseated. Select an empty chair to place them.'); }
     if (action === 'add-rule') {
-      const a = $('apartA').value, b = $('apartB').value;
-      if (!a || !b || a === b) return say('Choose two different students.', true);
-      if (state.apart.some(pair => pair.includes(a) && pair.includes(b))) return say('That keep-apart rule already exists.');
-      if (state.apart.length >= 500) return say('This MVP supports up to 500 keep-apart rules.', true);
-      remember(); state.apart.push([a, b]); const errors = C.placementErrors(state); changed(); say(errors.length ? `Rule added. ${errors[0]} Shuffle or move them to resolve it.` : 'Keep-apart rule added.', !!errors.length);
+      const a=$('apartA').value,b=$('apartB').value,kind=$('ruleKind').value;
+      if(!a||!b||a===b)return say('Choose two different students.',true);
+      if(state[kind].some(pair=>pair.includes(a)&&pair.includes(b)))return say('That rule already exists.');
+      if(state[kind].length>=500)return say('Use up to 500 rules of each kind.',true);
+      remember();state[kind].push([a,b]);changed('Rule added for both seating and activity groups. Generate a new plan to apply it.');
     }
     if (action === 'select-table') { selectedSeat = null; render(); }
     if (action === 'add-seat' && obj?.seats) { if (obj.seats.length >= 16) return say('Use up to 16 seats per table.', true); remember(); obj.seats.push({ id:C.uid('seat'), rx:1.15, ry:Math.min(1.5, (obj.seats.length % 4 - 1.5) * .6) }); changed('Seat added on the right. Drag it to the correct position.'); }
@@ -199,13 +258,23 @@ Help me try the result in my browser with fictional data, check the downloadable
       if (isTable(obj) ? state.tables.length >= 20 : state.landmarks.length >= 30) return say('The room has reached its furniture limit.', true);
       remember(); const copy = C.clone(obj); copy.id = C.uid(isTable(obj) ? 'table' : 'mark'); copy.label = `${obj.label.slice(0,34)} copy`; copy.x = Math.min(1100, obj.x + 60); copy.y = Math.min(780, obj.y + 60); if (copy.seats) copy.seats.forEach(s => s.id = C.uid('seat')); (isTable(obj) ? state.tables : state.landmarks).push(copy); selectedObject = copy.id; changed('Furniture duplicated with empty seats.');
     }
+    if(button.id==='makeGroupsBtn'){
+      const value=Number($('groupValue').value);
+      if(!Number.isInteger(value)||value<1||value>80)return say('Enter a whole number from 1 to 80.',true);
+      say('Making activity groups…');button.disabled=true;
+      setTimeout(()=>{const result=C.makeGroups(state,{value});if(!result.ok){render();say(result.reason,true);return;}remember();state.grouping.value=value;state.grouping.groups=result.groups;clearSelection();changed('Activity groups ready. Keep-apart and keep-together rules are respected. Classroom seating is unchanged.');},20);
+    }
     if (button.id === 'shuffleBtn') {
       say('Finding an arrangement…'); button.disabled = true;
-      setTimeout(() => { const result = C.shuffle(state, { newTable }); if (!result.ok) { render(); say(result.reason, true); return; } remember(); state.assignments = result.assignments; clearSelection(); changed(newTable ? 'New arrangement ready. Every previously seated student has changed tables.' : 'New arrangement ready. Pins and keep-apart rules are respected.'); }, 20);
+      setTimeout(() => { const result = C.shuffle(state, { newTable }); if (!result.ok) { render(); say(result.reason, true); return; } remember(); state.assignments = result.assignments; clearSelection(); changed(newTable ? 'New arrangement ready. Every previously seated student has changed tables.' : 'New arrangement ready. Pins, keep-apart and keep-together rules are respected.'); }, 20);
     }
   });
   document.addEventListener('change', e => {
     if (e.target.id === 'newTableCheck') { newTable = e.target.checked; return; }
+    if(e.target.id==='balanceCheck'){remember();if(mode==='groups')state.grouping.balanceGender=e.target.checked;else state.balanceGender=e.target.checked;changed('Preference saved. Generate a new plan to apply it.');return;}
+    if(e.target.id==='groupMode'){remember();state.grouping.mode=e.target.value;changed('Choose a number, then make groups. Existing groups stay until you generate a new plan.');return;}
+    if(e.target.id==='groupValue'){const n=Number(e.target.value);if(!Number.isInteger(n)||n<1||n>80){say('Enter a whole number from 1 to 80.',true);return;}remember();state.grouping.value=n;return;}
+    if(e.target.dataset.groupLabel){const label=e.target.value.trim();if(!label){render();return;}remember();state.grouping.groups.find(g=>g.id===e.target.dataset.groupLabel).label=label.slice(0,40);changed('Group renamed.');return;}
     const key = e.target.dataset.property, obj = objectOf(selectedObject); if (!key || !obj) return;
     let value = e.target.value;
     if (!['label','shape'].includes(key)) { value = Number(value); const ranges = { x:[0,1200], y:[0,850], w:[30,500], h:[25,400], angle:[0,360] }; if (!Number.isFinite(value) || value < ranges[key][0] || value > ranges[key][1]) { render(); say('Enter a measurement within the displayed limits.', true); return; } }
@@ -309,6 +378,8 @@ Help me try the result in my browser with fictional data, check the downloadable
     if (mode === 'room' && gesture.active) endGesture(e);
     else endGesture(e, true);
   });
+  $('saveGendersBtn').onclick=()=>{remember();for(const input of document.querySelectorAll('[data-gender]')){const student=state.students.find(s=>s.id===input.dataset.gender),value=input.value.trim();if(value)student.gender=value;else delete student.gender;}$('genderDialog').close();changed('Gender labels saved on this device. Turn on Balance genders and generate a new plan to use them.');};
+  $('groupsMode').onclick=()=>setMode('groups');
   $('seatingMode').onclick = () => setMode('seating'); $('roomMode').onclick = () => setMode('room');
   $('className').onchange = e => { if (e.target.value.trim()) { remember(); state.name = e.target.value.trim(); changed(); } else render(); };
   $('undoBtn').onclick = () => { if (!history.length) return; state = history.pop(); dirty=true; clearSelection(); changed('Last change undone.'); };
@@ -319,8 +390,8 @@ Help me try the result in my browser with fictional data, check the downloadable
     try { if (file.size > 2000000) throw new Error('Class files must be smaller than 2 MB.'); const next = C.validate(JSON.parse(await file.text())); if (dirty && !confirm('Open this class instead of your unsaved work? Save first if you want to keep it.')) return; remember(); state=next; dirty=false; clearSelection(); setMode('seating'); say(`Opened ${state.name}. ${C.placementErrors(state).length ? 'This plan has keep-apart conflicts; review the warning above the chart.' : 'Ready to arrange.'}`); }
     catch(err) { say(`Could not open class: ${err.message}. Your current class is unchanged.`,true); }
   };
-  $('newBtn').onclick = () => { if (!confirm('Start an empty class? Save your current class first if you want to keep it. You can also Undo.')) return; remember(); state={format:'tablemates',version:1,name:'New classroom',students:[],tables:[],landmarks:[],assignments:{},pinned:[],apart:[]}; setMode('room'); say('Start by adding a table or room landmark.'); };
-  $('printBtn').onclick = () => { const errors = C.placementErrors(state, state.assignments, {complete:true}); if(errors.length && !confirm(`This is an incomplete or conflicting draft: ${errors[0]} Print it anyway?`)) return; clearSelection(); render(); window.print(); };
+  $('newBtn').onclick = () => { if (!confirm('Start an empty class? Save your current class first if you want to keep it. You can also Undo.')) return; remember(); state={format:'tablemates',version:2,name:'New classroom',students:[],tables:[],landmarks:[],assignments:{},pinned:[],apart:[],together:[],balanceGender:false,grouping:C.emptyGrouping()}; setMode('room'); say('Start by adding a table or room landmark.'); };
+  $('printBtn').onclick = () => { const errors = mode==='groups'?C.groupErrors(state,state.grouping.groups,{complete:true}):C.placementErrors(state,state.assignments,{complete:true}); if(errors.length && !confirm(`This is an incomplete or conflicting draft: ${errors[0]} Print it anyway?`)) return; clearSelection(); render(); window.print(); };
   $('helpBtn').onclick = () => $('helpDialog').showModal();
   $('copyPromptBtn').onclick = async () => { const area=$('handover'); try { await navigator.clipboard.writeText(prompt); $('copyStatus').textContent='Copied. Paste into Copilot and press Enter; it will ask the first question.'; } catch { area.focus(); area.select(); const copied=document.execCommand('copy'); $('copyStatus').textContent=copied?'Copied. Paste into Copilot and press Enter.':'Prompt selected. Press Ctrl+C (Windows) or Command+C (Mac) to copy.'; } };
   $('importRosterBtn').onclick = () => $('rosterFile').click();

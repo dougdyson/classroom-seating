@@ -1,5 +1,13 @@
 # Release validation
 
+## Version 0.4.0 — shared rules, gender balance and activity groups
+
+Checked 10 December 2026 with fictional data. All 40 core tests pass. Coverage includes transitive keep-together units, contradictory rules, capacity failures, exact pins, new-table exclusions with balancing, explicit manual exceptions for both sides of a swap, balanced and uneven gender outcomes, blank/custom labels, independent activity groups, count/maximum-size settings, group moves/swaps, version-1 migration, version-2 round trips, and rejection of corrupt memberships/options. A 100-case exhaustive oracle checks the combined-rule solver; an 80-student case checks full-size balanced grouping. Syntax checks and the standalone build pass.
+
+Chromium automation against source and built HTML via localhost passed: opening an old class, adding shared rules, editing optional gender labels, seating generation, group generation, confirming/cancelling rule exceptions in both plans, Undo, save/reopen, count/size controls, unchanged groups on impossible generation, and narrow layouts. Downloaded JSON files were compared to confirm that activity grouping preserved classroom furniture and seating. Additional built-app checks passed roster removal (including rule/group cleanup), appending an ungrouped newcomer, replacing the roster, room resize handles/Undo and seating after roster changes.
+
+The Groups layout was visually inspected. Print-media checks confirm groups are shown while classroom diagram, editing controls, gender labels and balance summary are hidden; seating printing remains separate. Direct-file browser navigation is blocked by this test tool, so checks used localhost; the app remains a self-contained offline HTML file. These new features have not been interactively checked in Safari, Windows browsers, on physical touch hardware or with a screen reader. Teacher feedback on group sizing and balancing remains valuable. Gender balance is a bounded preference, not a guarantee of an optimal solution.
+
 ## Version 0.3.4 — interrupted room drags
 
 Reproduced a snap-back by dragging a table in a fresh room, releasing pointer capture before mouse-up, and moving the pointer again. The old handler restored the initial layout. Normal repeated drags did not reproduce the user-reported intermittent trigger, so the cause of capture loss on the user's machine remains unconfirmed.
