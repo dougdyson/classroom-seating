@@ -51,9 +51,21 @@ Next time, use your bookmark or double-click the desktop shortcut, then choose *
 
 **Choose Save class before you close the app. It does not save automatically.** This downloads a class file with your room, students, seats, student rules, optional gender labels, and activity groups. Gender labels are kept out of printed charts and group lists. Next time, open Tablemates and choose **Open class** to pick up where you left off.
 
-**Updating from an earlier version?** Your existing class file opens in this version. Newly saved files include the new features and need Tablemates 0.4.0 or later. Keep your original file as a backup, and give co-teachers the updated app when sharing a new file.
-
 Keep that file somewhere private and approved by your school. Some folders on your computer may automatically copy files to cloud storage. Use pretend names when asking an AI for help, and never post a real class file publicly.
+
+### Update Tablemates
+
+Tablemates does not update automatically. Refreshing the app opens the same downloaded copy. To get a new version:
+
+1. **Save your class in the old app.** Choose **Save class**, find the downloaded class file, and keep it as a backup. Then close the old app tab.
+2. **[Download the latest Tablemates](https://github.com/dougdyson/classroom-seating/releases/latest/download/Tablemates-offline.zip).** Extract the ZIP: on Windows, right-click it and choose **Extract All**; on a Mac, double-click it.
+3. **Replace the app file.** Copy the new **Tablemates.html** into the folder where you normally keep the app. Choose **Replace** when asked. Replace only **Tablemates.html**—keep your saved class files. If you have customized the app yourself, keep a copy of your customized app before replacing it.
+4. **Open the updated Tablemates.html.** The pretend class appears first; your saved work has not been lost. Choose **Open class** and select the class file you saved in step 1.
+5. **Check your room and students, then save again.** Keep the earlier class file as your backup. You can check the app's version number near the bottom of **Help & customize**.
+
+If you put the updated app in a different folder, or your bookmark or shortcut still opens the old copy, create a new one using [Keep it handy](#keep-it-handy).
+
+**For this update:** earlier class files open in Tablemates 0.4.0. Newly saved files include the added rules and activity groups and need 0.4.0 or later. Ask co-teachers to update their app before opening a new file you share.
 
 ### Share with a co-teacher
 
