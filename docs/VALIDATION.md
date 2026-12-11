@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.4.22 — Save window for class files
+
+Checked 10 December 2026. In Chrome and Edge, Save class opens the system Save window so teachers can name the class file and choose a folder; cancelling or a failed write leaves the class marked unsaved, and other browsers still download the file. README and quick start describe both. All 49 existing tests, syntax checks and standalone build pass. In desktop Chrome, a stand-in for the Save window confirmed the cancel, successful save (valid class JSON written, warning cleared) and failed-write (error shown, still unsaved) paths and the suggested name and file type. The real Save window was tested by hand on macOS Chrome. Safari and Firefox download fallback and physical devices were not checked.
+
 ## Version 0.4.21 — undo clears the unsaved warning
 
 Checked 10 December 2026. The app remembers the class as last opened or saved; when the plan matches it again, such as after undoing every change, the header stops showing "Unsaved changes" and leaving the page no longer warns. All 49 existing tests, syntax checks and standalone build pass. In desktop Chrome with fictional data: four changes then four undos returned to the example message without amber; opening a fictional class file, shuffling twice and undoing both returned to "Class file ready", and undoing past the open showed unsaved again; the page then closed without a leave warning after a change and undo. The Save button path (a download) was not exercised in the browser. Safari and physical devices were not checked.
