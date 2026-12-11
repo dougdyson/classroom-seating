@@ -5,6 +5,8 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   let state = C.demo(), history = [], mode = 'seating', selectedStudent = null, selectedObject = null, selectedSeat = null, dirty = false, example = true, newTable = false, gesture = null, suppressClick = false, pendingMove = null;
   let rosterCollapsed = false, rosterScrollTop = 0, rulesCollapsed = false;
+  let groupGesture = null, suppressGroupClick = false;
+  const groupPersonIcon = '<svg class="group-person" viewBox="0 0 20 26" aria-hidden="true" focusable="false"><circle cx="10" cy="6" r="5"/><path d="M2 25 Q2 12 10 12 Q18 12 18 25 Z"/></svg>';
   const room = $('room');
   const rosterResizeObserver = new ResizeObserver(updateRosterScrollCue);
   const prompt = `You are helping a non-technical teacher customize Tablemates for the first time. Act as a patient teacher and coding assistant. I have pasted this prompt unchanged: do not expect me to prepare a feature request or know technical terms.
@@ -61,9 +63,11 @@ Help me try the result in my browser with fictional data, check the downloadable
   }
   function renderGroups() {
     const groups=state.grouping.groups;
-    $('groupBoard').innerHTML=groups.length ? groups.map(g=>`<section class="activity-group"><h2><input data-group-label="${g.id}" value="${esc(g.label)}" maxlength="40" aria-label="Group name"><span>${g.students.length} / ${g.capacity}</span></h2><ul>${g.students.map(id=>{
+    $('groupBoard').innerHTML=groups.length ? groups.map(g=>`<section class="activity-group" data-group="${g.id}"><h2><input data-group-label="${g.id}" value="${esc(g.label)}" maxlength="40" aria-label="Group name"><span>${g.students.length} / ${g.capacity}</span></h2><ul>${g.students.map(id=>{
       const result=selectedStudent&&id!==selectedStudent?C.moveGroup(state,selectedStudent,g.id,id):null;
-      return `<li><button data-group-student="${id}" class="group-student ${id===selectedStudent?'selected':result?.ok?'valid':result?.requiresOverride?'exception':''}">${esc(nameOf(id))}${result?.requiresOverride?' <span aria-label="Confirmation needed">!</span>':''}</button></li>`;
+      const active=id===selectedStudent, badge=active||result?.ok?'↔':result?.requiresOverride?'!':'';
+      const label=`${nameOf(id)}, ${g.label}${active?', selected':''}${result?.requiresOverride?', confirmation needed':''}${studentRuleDetails(id)}`;
+      return `<li><button data-group-student="${id}" class="group-student ${active?'selected':result?.ok?'swap':result?.requiresOverride?'exception':''}" title="${esc(label)}" aria-label="${esc(label)}">${groupPersonIcon}<span class="group-name">${esc(nameOf(id))}</span>${badge?`<span class="group-badge" aria-hidden="true">${badge}</span>`:''}${active?'<small class="group-selected" aria-hidden="true">Selected</small>':''}</button></li>`;
     }).join('')}</ul>${groupDestination(g)}</section>`).join('') : '<div class="groups-empty"><h2>Make groups for your next activity</h2><p>Choose a number of groups or a maximum group size, then select <b>Make groups</b>.</p><p>Your students and rules are shared. Your classroom seating stays as it is.</p></div>';
   }
   function offerOverride(result, pending, description) {
@@ -81,14 +85,104 @@ Help me try the result in my browser with fictional data, check the downloadable
     applyGroupMove(result);
   }
   function applyGroupMove(result) {
-    remember();state.grouping.groups=result.groups;clearSelection();changed(result.conflicts.length?'Group rule exception confirmed. Rules are still saved; Undo is available.':'Activity groups updated. Classroom seating is unchanged.');
+    const before=C.groupLocations(state.grouping.groups), after=C.groupLocations(result.groups);
+    const moved=[...after.keys()].filter(id=>before.get(id)!==after.get(id));
+    const action=result.swap?`${nameOf(selectedStudent)} swapped groups with ${nameOf(moved.find(id=>id!==selectedStudent))}`:`${nameOf(selectedStudent)} moved to ${result.groups.find(g=>g.id===after.get(selectedStudent)).label}`;
+    remember();state.grouping.groups=result.groups;clearSelection();changed(result.conflicts.length?`${action}. Group rule exception confirmed. Rules are still saved; Undo is available.`:`${action}. ${result.swap?'Both students’ rules were checked. ':''}Classroom seating is unchanged.`);
+    for(const id of moved){
+      const button=$('groupBoard').querySelector(`[data-group-student="${id}"]`);
+      if(button){button.classList.add('group-move-complete');setTimeout(()=>button.classList.remove('group-move-complete'),900);}
+    }
   }
+  function chooseGroupStudent(id) {
+    const group=state.grouping.groups.find(g=>g.students.includes(id));
+    if(!group)return;
+    if(selectedStudent&&selectedStudent!==id)targetGroup(group.id,id);
+    else if(selectedStudent===id){clearSelection();render();}
+    else selectStudent(id);
+  }
+  function clearGroupGesture() {
+    const drag=groupGesture;groupGesture=null;
+    if(!drag)return;
+    cancelAnimationFrame(drag.frame);
+    drag.preview?.remove();
+    $('groupBoard').querySelectorAll('.group-drop-target').forEach(el=>el.classList.remove('group-drop-target'));
+    if($('groupBoard').hasPointerCapture(drag.pointerId))$('groupBoard').releasePointerCapture(drag.pointerId);
+  }
+  function groupDropTarget(drag) {
+    const x=drag.x,y=drag.y-(drag.pointerType==='touch'?44:0),board=$('groupBoard').getBoundingClientRect();
+    if(x<board.left||x>board.right||y<board.top||y>board.bottom||drag.x<0||drag.x>innerWidth||drag.y<0||drag.y>innerHeight)return null;
+    let target=null, distance=Infinity;
+    for(const el of $('groupBoard').querySelectorAll('[data-group-student], [data-group-target]:not(:disabled)')){
+      const r=el.getBoundingClientRect();
+      const width=Math.max(0,Math.min(x+90,r.right)-Math.max(x-90,r.left));
+      const height=Math.max(0,Math.min(y+22,r.bottom)-Math.max(y-22,r.top));
+      const d=(x-(r.left+r.right)/2)**2+(y-(r.top+r.bottom)/2)**2;
+      if(width*height>=180*44*.25&&d<distance){target=el;distance=d;}
+    }
+    return target;
+  }
+  function updateGroupDrag() {
+    const drag=groupGesture;if(!drag?.active)return;
+    const y=drag.y-(drag.pointerType==='touch'?44:0);
+    drag.preview.style.left=`${drag.x-90}px`;drag.preview.style.top=`${y-22}px`;
+    const target=groupDropTarget(drag);
+    $('groupBoard').querySelectorAll('.group-drop-target').forEach(el=>el.classList.remove('group-drop-target'));
+    if(target?.dataset.groupStudent!==drag.studentId)target?.classList.add('group-drop-target');
+  }
+  function scrollGroupDrag() {
+    const drag=groupGesture;if(!drag?.active)return;
+    // Keep long group lists reachable while holding near the viewport edge.
+    const delta=drag.y<60?-12:drag.y>innerHeight-60?12:0;
+    if(delta){window.scrollBy(0,delta);updateGroupDrag();}
+    drag.frame=requestAnimationFrame(scrollGroupDrag);
+  }
+  function endGroupGesture(e,cancelled=false) {
+    const drag=groupGesture;
+    if(!drag||(e.pointerId!==undefined&&e.pointerId!==drag.pointerId))return;
+    if(!cancelled){drag.x=e.clientX;drag.y=e.clientY;}
+    const target=drag.active&&!cancelled?groupDropTarget(drag):null;
+    const otherId=target?.dataset.groupStudent,groupId=target?.dataset.groupTarget||target?.closest('[data-group]')?.dataset.group;
+    clearGroupGesture();
+    suppressGroupClick=true;setTimeout(()=>{suppressGroupClick=false;},100);
+    if(cancelled){clearSelection();render();return;}
+    if(!drag.active){chooseGroupStudent(drag.studentId);return;}
+    if(groupId&&otherId!==drag.studentId)targetGroup(groupId,otherId||null);
+    else say('Choose a highlighted student or open place, or tap Done to cancel.');
+  }
+  const groupBoard=$('groupBoard');
+  groupBoard.addEventListener('pointerdown',e=>{
+    const button=e.target.closest('[data-group-student]');
+    if(mode!=='groups'||groupGesture||!button||e.button!==0||!e.isPrimary)return;
+    groupGesture={pointerId:e.pointerId,pointerType:e.pointerType,studentId:button.dataset.groupStudent,startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY,active:false};
+    groupBoard.setPointerCapture(e.pointerId);
+  });
+  groupBoard.addEventListener('pointermove',e=>{
+    const drag=groupGesture;if(!drag||e.pointerId!==drag.pointerId)return;
+    drag.x=e.clientX;drag.y=e.clientY;
+    if(!drag.active&&Math.hypot(drag.x-drag.startX,drag.y-drag.startY)<7)return;
+    e.preventDefault();
+    if(!drag.active){
+      // Select and redraw before attaching transient drag decoration.
+      groupGesture=null;selectStudent(drag.studentId);groupGesture=drag;drag.active=true;
+      drag.preview=document.createElement('div');drag.preview.className='group-drag-preview';drag.preview.setAttribute('aria-hidden','true');
+      drag.preview.innerHTML=groupPersonIcon+`<span>${esc(nameOf(drag.studentId))}</span>`;document.body.append(drag.preview);
+      drag.frame=requestAnimationFrame(scrollGroupDrag);
+    }
+    updateGroupDrag();
+  });
+  groupBoard.addEventListener('pointerup',e=>endGroupGesture(e));
+  groupBoard.addEventListener('pointercancel',e=>endGroupGesture(e,true));
+  groupBoard.addEventListener('lostpointercapture',e=>endGroupGesture(e,true));
+  groupBoard.addEventListener('click',e=>{if(suppressGroupClick&&e.detail!==0){e.preventDefault();e.stopPropagation();}},true);
+  window.addEventListener('blur',()=>{if(groupGesture)endGroupGesture({},true);});
   function openGenderLabels() {
     $('genderFields').innerHTML=state.students.length?state.students.map(s=>`<label class="gender-field"><span>${esc(s.name)}</span><input data-gender="${s.id}" value="${esc(s.gender||'')}" list="genderSuggestions" maxlength="32" placeholder="Not set" aria-label="Gender label for ${esc(s.name)}"></label>`).join(''):'<p>Add your students first.</p>';
     $('genderDialog').showModal();
   }
 
   function render() {
+    clearGroupGesture();
     $('className').value = state.name;
     $('fileStatus').textContent = example ? 'Fictional example · try a move, or add your class.' : dirty ? 'Unsaved changes · save a class file to keep your work.' : 'Class file ready · changes stay here until you save again.';
     $('undoBtn').disabled = !history.length;
@@ -169,7 +263,7 @@ Help me try the result in my browser with fictional data, check the downloadable
     room.innerHTML = svg;
   }
   function renderSelection() {
-    if(mode==='groups'){$('selectionBar').innerHTML=selectedStudent?`<p><b>${esc(nameOf(selectedStudent))}</b><small>Select a student in another group to swap, or an open place to move. Amber choices need confirmation.</small></p><button data-action="cancel">Done</button>`:'<p><b>Groups for PE, projects, and more.</b><small>Select a name to move or swap. Shared student rules apply; table pins do not. Save class keeps both plans.</small></p>';return;}
+    if(mode==='groups'){$('selectionBar').innerHTML=selectedStudent?`<p><b>${esc(nameOf(selectedStudent))}</b><small>Drag onto a student in another group to swap, or an open place to move. You can also select and tap. Amber choices need confirmation.</small></p><button data-action="cancel">Done</button>`:'<p><b>Groups for PE, projects, and more.</b><small>Drag a student to move or swap, or select a name and then a destination. Shared student rules apply; table pins do not. Save class keeps both plans.</small></p>';return;}
 
     if (mode === 'room') { $('selectionBar').innerHTML = '<p><b>Make this room yours.</b><small>Drag furniture to move it. Select a table or landmark, then drag a corner handle to resize it. Round tables stay round. Drag individual seats around a table.</small></p>'; return; }
     if (selectedStudent) {
@@ -239,7 +333,7 @@ Help me try the result in my browser with fictional data, check the downloadable
   }
   document.addEventListener('click', e => {
     const button = e.target.closest('button'); if (!button) return;
-    if(button.dataset.groupStudent){const id=button.dataset.groupStudent,group=state.grouping.groups.find(g=>g.students.includes(id));if(selectedStudent&&selectedStudent!==id)targetGroup(group.id,id);else if(selectedStudent===id){clearSelection();render();}else selectStudent(id);return;}
+    if(button.dataset.groupStudent){chooseGroupStudent(button.dataset.groupStudent);return;}
     if(button.dataset.groupTarget){targetGroup(button.dataset.groupTarget);return;}
     if (button.dataset.student) { selectStudent(button.dataset.student); return; }
     if (button.dataset.rename) {
@@ -450,7 +544,7 @@ Help me try the result in my browser with fictional data, check the downloadable
   $('importRosterBtn').onclick = () => $('rosterFile').click();
   $('rosterFile').onchange = async e => { const f=e.target.files[0];e.target.value='';if(!f)return; if(f.size>200000) { $('rosterError').textContent='Use a roster file under 200 KB.';return; } $('rosterText').value=await f.text(); $('rosterError').textContent='Review the names, then choose Add or Replace.'; };
   $('appendRosterBtn').onclick = () => acceptRoster(false); $('replaceRosterBtn').onclick = () => acceptRoster(true);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')){if(gesture){endGesture(e,true);return;}clearSelection();render();}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')){if(groupGesture){endGroupGesture(e,true);return;}if(gesture){endGesture(e,true);return;}clearSelection();render();}});
   window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
   render();
 })();

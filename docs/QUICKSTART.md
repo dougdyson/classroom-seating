@@ -17,7 +17,9 @@ TABLEMATES — START HERE
    Use consistent labels or leave them blank; nothing is inferred from names.
 6. Groups: choose a number of groups or maximum group size, then Make groups.
    The roster and student rules are shared; classroom seating stays unchanged.
-   Select a name and another member to swap, or an open place to move.
+   Drag a student onto another group member to swap, or an open place to move.
+   You can also select a name and then its destination. Amber choices ask for
+   confirmation. A border pulse and icon bounce confirm a completed move.
    Group names can be edited. Print groups prints the activity groups.
 7. Save class downloads your private class file. Open class restores it.
    Nothing is automatically retained after closing. Save before leaving.

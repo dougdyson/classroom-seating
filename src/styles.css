@@ -37,3 +37,19 @@
 @keyframes swap-person-bounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-3px)}65%{transform:translateY(1px)}}
 @media(prefers-reduced-motion:reduce){.seat.swap-complete .swap-ring,.seat.swap-complete .person{animation:none}.seat.swap-complete .swap-ring{opacity:.85}}
 @media print{.swap-ring{display:none}.seat.swap-complete .person{animation:none}}
+
+/* Group cards use the same people, destination colours and completion cue as seats. */
+.group-student{position:relative;display:flex;align-items:center;gap:10px;min-height:58px;padding:10px 24px 14px 10px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.group-person{width:20px;height:26px;flex-shrink:0;fill:#64998e;pointer-events:none}
+.group-student .group-name{float:none;color:inherit;min-width:0;flex:1}
+.group-student .group-badge{position:absolute;right:7px;top:2px;font-size:12px;color:inherit;pointer-events:none}
+.group-student.swap{background:#e4edff;border-color:#537ec1}
+.group-student.selected{background:#f1eaff;border-color:#673ab0;box-shadow:inset 0 0 0 2px #673ab0}
+.group-selected{position:absolute;bottom:2px;left:0;right:0;text-align:center;color:#673ab0;font-size:9px;font-weight:750;text-transform:uppercase;pointer-events:none}
+.group-drop-target{outline:3px solid #176b64;outline-offset:2px}.group-drop-target.swap{outline-color:#537ec1}.group-drop-target.exception{outline-color:#a86613}
+.group-drag-preview{position:fixed;z-index:1000;pointer-events:none;width:180px;height:44px;padding:8px 10px;display:flex;gap:8px;align-items:center;border-radius:10px;background:#176b64;color:white;box-shadow:0 4px 14px #182d3e35;font-size:14px}
+.group-drag-preview span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.group-drag-preview .group-person{fill:white}
+.group-move-complete::after{content:'';position:absolute;inset:-4px;border:3px solid #218779;border-radius:12px;pointer-events:none;animation:swap-ring-pulse 850ms ease-out both}
+.group-move-complete .group-person{animation:swap-person-bounce 500ms ease-out both}
+@media(prefers-reduced-motion:reduce){.group-move-complete::after,.group-move-complete .group-person{animation:none}.group-move-complete::after{opacity:.85}}
+@media print{.group-drag-preview,.group-selected,.group-student .group-badge,.group-move-complete::after{display:none!important}.group-student .group-name{display:block}.group-student{min-height:0;padding:2px;box-shadow:none!important;outline:none!important}.group-student .group-person{animation:none;width:12px;height:16px;fill:#555}}
