@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.4.15 — clearer footer wording
+
+Checked 10 December 2026. Added “You are using” before the linked app version. Parsed source and built HTML to verify the full wording and retained update-section URL/new-tab target. All 45 existing tests, syntax checks and standalone build pass. This is a text-only follow-up to 0.4.14.
+
 ## Version 0.4.14 — footer version and update link
 
 Checked 10 December 2026. The bottom-left footer now shows the app version and links directly to the repository README’s Update Tablemates section in a new tab. The accessible label explains the destination and new tab. Source and built HTML were parsed to check the version, exact anchored URL, target and noopener/noreferrer attributes; the README heading and live GitHub section were verified. All 45 existing core tests, syntax checks and standalone build pass. No new browser interaction tests were needed for this static link change.
