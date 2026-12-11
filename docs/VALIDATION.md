@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.4.9 — singular Room tab
+
+Checked 10 December 2026. Corrected the tab and its README/quick-start references to Room, singular. Parsed source and built HTML to verify the exact tab label and confirmed the panel still uses Room designer. All 43 existing core tests, syntax checks and the standalone build pass. This is a text-only follow-up to the 0.4.8 layout check.
+
 ## Version 0.4.8 — shorter Rooms tab
 
 Checked 10 December 2026. Renamed the workspace tab to Rooms and retained Room designer as the panel title. README and bundled quick-start directions match the tab. Source and built HTML passed headless Chrome checks at 1500, 900 and 390 pixels: tab text stays on one line, selects the room workspace, and shows the existing panel title. All 43 existing core tests, syntax checks and the standalone build pass.

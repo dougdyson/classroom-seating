@@ -1,6 +1,6 @@
 {
   "name": "classroom-seating",
-  "version": "0.4.8",
+  "version": "0.4.9",
   "private": true,
   "description": "Tablemates: an offline classroom seating planner",
   "license": "Apache-2.0",
