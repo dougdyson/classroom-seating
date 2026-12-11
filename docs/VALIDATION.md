@@ -1,5 +1,11 @@
 # Release validation
 
+## Version 0.4.1 — collapsible student section
+
+Checked 10 December 2026 with fictional students. All 40 core tests, syntax checks and the standalone build pass. Chromium checks against both source and built HTML via localhost passed: expanded by default; mouse, Enter and Space toggle the whole header; the count remains visible; roster controls hide together; focus stays on the toggle; Student rules moves upward without clearing an unfinished rule choice; and collapsing does not create an Undo entry. Collapse state and roster scroll position survive tab changes and shuffles. Appending a student updates the count, the More students scroll cue still works, and narrow layouts remain usable. Refresh starts expanded again. The collapsed desktop sidebar was visually inspected.
+
+This is session-only interface state, not saved class data. No schema or storage changes. Direct-file navigation is blocked by the browser test tool; Safari, Windows browsers, physical touch and screen-reader interactions were not checked for this change.
+
 ## Version 0.4.0 — shared rules, gender balance and activity groups
 
 Checked 10 December 2026 with fictional data. All 40 core tests pass. Coverage includes transitive keep-together units, contradictory rules, capacity failures, exact pins, new-table exclusions with balancing, explicit manual exceptions for both sides of a swap, balanced and uneven gender outcomes, blank/custom labels, independent activity groups, count/maximum-size settings, group moves/swaps, version-1 migration, version-2 round trips, and rejection of corrupt memberships/options. A 100-case exhaustive oracle checks the combined-rule solver; an 80-student case checks full-size balanced grouping. Syntax checks and the standalone build pass.

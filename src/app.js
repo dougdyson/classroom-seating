@@ -4,6 +4,7 @@
   const C = Tablemates, $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   let state = C.demo(), history = [], mode = 'seating', selectedStudent = null, selectedObject = null, selectedSeat = null, dirty = false, example = true, newTable = false, gesture = null, suppressClick = false, pendingMove = null;
+  let rosterCollapsed = false, rosterScrollTop = 0;
   const room = $('room');
   const rosterResizeObserver = new ResizeObserver(updateRosterScrollCue);
   const prompt = `You are helping a non-technical teacher customize Tablemates for the first time. Act as a patient teacher and coding assistant. I have pasted this prompt unchanged: do not expect me to prepare a feature request or know technical terms.
@@ -37,7 +38,7 @@ Help me try the result in my browser with fictional data, check the downloadable
     return `<section class="side-section"><h2>Student rules</h2><p class="subtle">These rules apply to tables and activity groups. You can confirm an exception when moving someone yourself.</p><label class="field">Rule<select id="ruleKind"><option value="apart">Keep apart</option><option value="together">Keep together</option></select></label><label class="field">Student<select id="apartA"><option value="">Choose student</option>${options}</select></label><label class="field">With student<select id="apartB"><option value="">Choose student</option>${options}</select></label><button data-action="add-rule" class="full">Add rule</button>${['apart','together'].map(kind=>state[kind].map(([a,b],i)=>`<div class="rule"><span><b>${kind==='apart'?'Keep apart':'Keep together'}</b><br>${esc(nameOf(a))} + ${esc(nameOf(b))}</span><button class="icon-button quiet" data-remove-rule="${i}" data-rule-kind="${kind}" aria-label="Remove ${kind==='apart'?'keep-apart':'keep-together'} rule for ${esc(nameOf(a))} and ${esc(nameOf(b))}">×</button></div>`).join('')).join('')}</section>`;
   }
   function renderRoster() {
-    return `<section class="side-section"><h2>Your students <span class="count">${state.students.length}</span></h2><button data-action="open-roster" class="full">Paste or import names</button><ul id="studentRoster" class="roster-list" tabindex="0" aria-label="Class students">${state.students.map(s=>`<li class="roster-row ${selectedStudent===s.id?'selected':''}"><button class="person-name" data-student="${s.id}" title="Select ${esc(s.name)}">${esc(s.name)}<small>${mode==='groups' ? (C.groupLocations(state.grouping.groups).has(s.id)?'':' · needs a group') : (state.pinned.includes(s.id)?' · pinned':C.studentSeat(state,s.id)?'':' · needs a seat')}</small></button><button class="icon-button quiet" data-rename="${s.id}" aria-label="Rename ${esc(s.name)}">✎</button><button class="icon-button quiet" data-remove-student="${s.id}" aria-label="Remove ${esc(s.name)}">×</button></li>`).join('')}</ul><button id="moreStudents" class="roster-more" aria-controls="studentRoster">More students <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 5 5 5 5-5"/></svg></button><button data-action="gender-labels" class="quiet full">Gender labels (optional)</button></section>`;
+    return `<section class="side-section roster-section ${rosterCollapsed ? 'is-collapsed' : ''}"><h2><button id="rosterToggle" class="roster-toggle" data-action="toggle-roster" aria-expanded="${!rosterCollapsed}" aria-controls="rosterContent"><span>Your students</span><span class="count">${state.students.length}</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 5 5 5 5-5"/></svg></button></h2><div id="rosterContent" ${rosterCollapsed ? 'hidden' : ''}><button data-action="open-roster" class="full">Paste or import names</button><ul id="studentRoster" class="roster-list" tabindex="0" aria-label="Class students">${state.students.map(s=>`<li class="roster-row ${selectedStudent===s.id?'selected':''}"><button class="person-name" data-student="${s.id}" title="Select ${esc(s.name)}">${esc(s.name)}<small>${mode==='groups' ? (C.groupLocations(state.grouping.groups).has(s.id)?'':' · needs a group') : (state.pinned.includes(s.id)?' · pinned':C.studentSeat(state,s.id)?'':' · needs a seat')}</small></button><button class="icon-button quiet" data-rename="${s.id}" aria-label="Rename ${esc(s.name)}">✎</button><button class="icon-button quiet" data-remove-student="${s.id}" aria-label="Remove ${esc(s.name)}">×</button></li>`).join('')}</ul><button id="moreStudents" class="roster-more" aria-controls="studentRoster">More students <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 5 5 5 5-5"/></svg></button><button data-action="gender-labels" class="quiet full">Gender labels (optional)</button></div></section>`;
   }
   function balanceControl(checked) {
     return `<label class="check-label"><input type="checkbox" id="balanceCheck" ${checked?'checked':''}><span>Balance genders<small>Aim for the class’s proportions. Keep-apart and keep-together rules come first.</small></span></label>`;
@@ -107,12 +108,12 @@ Help me try the result in my browser with fictional data, check the downloadable
   function updateRosterScrollCue() {
     const list = $('studentRoster'), cue = $('moreStudents');
     if (!list || !cue) return;
-    const hasMore = list.scrollHeight - list.clientHeight - list.scrollTop > 2;
+    const hasMore = !rosterCollapsed && list.clientHeight > 0 && list.scrollHeight - list.clientHeight - list.scrollTop > 2;
     if (!hasMore && document.activeElement === cue) list.focus({ preventScroll: true });
     cue.style.visibility = hasMore ? 'visible' : 'hidden';
   }
   function renderSidebar() {
-    const rosterScrollTop = $('studentRoster')?.scrollTop || 0;
+    if ($('studentRoster') && !rosterCollapsed) rosterScrollTop = $('studentRoster').scrollTop;
     rosterResizeObserver.disconnect();
     if (mode === 'room') {
       const obj = objectOf(selectedObject), seat = obj?.seats?.find(s => s.id === selectedSeat);
@@ -123,7 +124,7 @@ Help me try the result in my browser with fictional data, check the downloadable
     const setup=mode==='groups'?`<section class="side-section"><h2>Groups for any activity</h2><label class="field">Arrange by<select id="groupMode"><option value="count" ${state.grouping.mode==='count'?'selected':''}>Number of groups</option><option value="size" ${state.grouping.mode==='size'?'selected':''}>Maximum students per group</option></select></label><label class="field">${state.grouping.mode==='count'?'How many groups?':'Maximum group size'}<input id="groupValue" type="number" min="1" max="80" step="1" value="${state.grouping.value}"></label><p class="subtle">We aim for similar group sizes; your rules may require uneven groups. Table pins and “New table” apply only to seating.</p>${balanceControl(state.grouping.balanceGender)}<button id="makeGroupsBtn" class="primary full">${state.grouping.groups.length?'Reshuffle groups':'Make groups'}</button></section>`:`<section class="side-section"><h2>A fresh arrangement</h2><button id="shuffleBtn" class="primary full">Shuffle seats</button><label class="check-label"><input type="checkbox" id="newTableCheck" ${newTable?'checked':''}><span>New table for everyone<small>Every seated student changes tables from the current plan.</small></span></label>${balanceControl(state.balanceGender)}</section>`;
     $('sideContent').innerHTML=setup+renderRoster()+renderRules(options);
     const list = $('studentRoster');
-    list.scrollTop = rosterScrollTop;
+    if (!rosterCollapsed) list.scrollTop = rosterScrollTop;
     list.addEventListener('scroll', updateRosterScrollCue, { passive: true });
     $('moreStudents').onclick = () => list.scrollBy({ top: list.clientHeight * 0.75, behavior: 'auto' });
     rosterResizeObserver.observe(list);
@@ -234,6 +235,17 @@ Help me try the result in my browser with fictional data, check the downloadable
       const kind = button.dataset.addMark; remember(); const mark = { id: C.uid('mark'), kind, label: { board:'WHITEBOARD', door:'DOOR', desk:'TEACHER', label:'ROOM LABEL' }[kind], x:600, y:420, w:kind === 'door' ? 50 : 190, h:kind === 'door' ? 90 : 45, angle:0 }; state.landmarks.push(mark); selectedObject = mark.id; selectedSeat = null; changed('Room landmark added.'); return;
     }
     const action = button.dataset.action, obj = objectOf(selectedObject);
+    if (action === 'toggle-roster') {
+      const list = $('studentRoster');
+      if (!rosterCollapsed) rosterScrollTop = list.scrollTop;
+      rosterCollapsed = !rosterCollapsed;
+      button.setAttribute('aria-expanded', String(!rosterCollapsed));
+      $('rosterContent').hidden = rosterCollapsed;
+      button.closest('.roster-section').classList.toggle('is-collapsed', rosterCollapsed);
+      if (!rosterCollapsed) list.scrollTop = rosterScrollTop;
+      updateRosterScrollCue();
+      return;
+    }
     if (action === 'gender-labels') {openGenderLabels();return;}
     if (action === 'open-roster') { $('rosterText').value = ''; $('rosterError').textContent = ''; $('rosterDialog').showModal(); }
     if (action === 'cancel') { clearSelection(); render(); say(''); }
