@@ -184,9 +184,10 @@ Help me try the result in my browser with fictional data, check the downloadable
     const name = nameOf(studentId), fromSeat = C.studentSeat(state, studentId);
     remember(); state.assignments = result.assignments; clearSelection();
     changed(result.conflicts.length ? `${name} ${result.swap ? 'swapped seats' : 'moved'}. Student rule exception confirmed. Rules are still saved; Undo is available.` : result.swap ? `${name} swapped seats. Both students’ rules were checked.` : `${name} moved to an empty seat.`);
-    if (result.swap) showSwapFeedback([fromSeat, C.studentSeat(state, studentId)]);
+    const toSeat = C.studentSeat(state, studentId);
+    showSeatMoveFeedback(result.swap ? [fromSeat, toSeat] : [toSeat]);
   }
-  function showSwapFeedback(seatIds) {
+  function showSeatMoveFeedback(seatIds) {
     // Transient decoration only: a new render naturally interrupts the cue.
     for (const id of seatIds) {
       const seat = room.querySelector(`[data-seat="${id}"]`);

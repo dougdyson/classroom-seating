@@ -70,7 +70,7 @@ Tablemates does not update automatically. Refreshing the app opens the same down
 
 If you put the updated app in a different folder, or your bookmark or shortcut still opens the old copy, create a new one using [Keep it handy](#keep-it-handy).
 
-**For this update:** earlier class files open in Tablemates 0.4.4. Newly saved files include the added rules and activity groups and need 0.4.0 or later. Ask co-teachers to update their app before opening a new file you share.
+**For this update:** earlier class files open in Tablemates 0.4.5. Newly saved files include the added rules and activity groups and need 0.4.0 or later. Ask co-teachers to update their app before opening a new file you share.
 
 ## Customize the app with your own changes
 

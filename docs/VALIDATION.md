@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.4.5 — completion cue for empty-seat moves
+
+Checked 10 December 2026. Successful moves to empty seats now pulse and bounce the destination, including placement of an unseated student. Swaps retain the cue on both seats. All 43 existing core tests, syntax checks and the standalone build pass. Source and built HTML passed headless Chrome checks for click, keyboard and partial-overlap drag moves; unseated placement; one destination cue; cleanup and Undo; reduced motion; swap regression; and rule-exception Cancel/Confirm. Physical touch and Safari/Windows interactions were not checked for this small extension.
+
 ## Version 0.4.4 — swap completion cue
 
 Checked 10 December 2026 with fictional students. Successful classroom swaps briefly pulse an outer ring on both affected seats and bounce their person icons. The cue is transient DOM decoration, creates no additional Undo entry, and is interrupted by a new render. Reduced-motion users get a static ring instead; printing hides the rings and stops icon motion.
