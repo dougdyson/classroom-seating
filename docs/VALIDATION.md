@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.4.14 — footer version and update link
+
+Checked 10 December 2026. The bottom-left footer now shows the app version and links directly to the repository README’s Update Tablemates section in a new tab. The accessible label explains the destination and new tab. Source and built HTML were parsed to check the version, exact anchored URL, target and noopener/noreferrer attributes; the README heading and live GitHub section were verified. All 45 existing core tests, syntax checks and standalone build pass. No new browser interaction tests were needed for this static link change.
+
 ## Version 0.4.13 — preserve group positions during swaps
 
 Checked 10 December 2026. Group swaps replace each student at the other student’s existing list index instead of appending both to the bottom. Two regression tests reproduced the old behavior before the fix and now pass: every first/middle/last combination, unchanged peers and input state, reverse swaps, saved-file order, ordinary open-place moves and confirmed rule exceptions. All 45 core tests, syntax checks and standalone build pass. Source and built HTML passed headless Chrome checks for exact rows after dragging and keyboard swaps, Undo, both completion cues and confirmed exceptions. This domain-only correction does not change pointer handling; physical touch and Safari were not rechecked.
