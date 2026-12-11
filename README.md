@@ -31,7 +31,7 @@ If the app cannot find a seating plan that follows your rules, it explains the p
 
 Tablemates is free, with no account or subscription. After downloading it, you can use it without an internet connection. Your class information stays on your computer unless you choose to share a saved file.
 
-The app starts with a pretend class so you can try it out. Choose **Room designer** to arrange the furniture. Then choose **Seating**, paste your students' names, and click **Shuffle seats**. Click **Save class** before closing the app.
+The app starts with a pretend class so you can try it out. Choose the **Rooms** tab to arrange the furniture in the Room designer. Then choose **Seating**, paste your students' names, and click **Shuffle seats**. Click **Save class** before closing the app.
 
 ### Keep it handy
 
@@ -70,7 +70,7 @@ Tablemates does not update automatically. Refreshing the app opens the same down
 
 If you put the updated app in a different folder, or your bookmark or shortcut still opens the old copy, create a new one using [Keep it handy](#keep-it-handy).
 
-**For this update:** earlier class files open in Tablemates 0.4.7. Newly saved files include the added rules and activity groups and need 0.4.0 or later. Ask co-teachers to update their app before opening a new file you share.
+**For this update:** earlier class files open in Tablemates 0.4.8. Newly saved files include the added rules and activity groups and need 0.4.0 or later. Ask co-teachers to update their app before opening a new file you share.
 
 ## Customize the app with your own changes
 

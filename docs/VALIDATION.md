@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.4.8 — shorter Rooms tab
+
+Checked 10 December 2026. Renamed the workspace tab to Rooms and retained Room designer as the panel title. README and bundled quick-start directions match the tab. Source and built HTML passed headless Chrome checks at 1500, 900 and 390 pixels: tab text stays on one line, selects the room workspace, and shows the existing panel title. All 43 existing core tests, syntax checks and the standalone build pass.
+
 ## Version 0.4.7 — clearer amber instructions
 
 Checked 10 December 2026. Removed the standalone exclamation mark after Amber from the selected-student instructions, general seating instructions and Help. Source and built HTML passed headless Chrome text checks for all three places. All 43 existing core tests, syntax checks and the standalone build pass. Seat badges and rule behavior are unchanged.

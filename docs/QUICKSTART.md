@@ -8,7 +8,7 @@ TABLEMATES — START HERE
    Move anyway or Swap anyway if needed. Rules stay saved for future shuffles.
    The plan keeps a visible warning. Undo restores the previous seating.
 3. Choose New class to begin your own room, or adapt the example.
-4. Room designer: add/drag tables and landmarks. Select a table to change its
+4. Choose the Rooms tab to open the Room designer: add/drag tables and landmarks. Select a table to change its
    size, shape, label, and rotation. Drag its corner handles to resize it; round
    tables stay round. Escape cancels a drag, and Undo restores the previous size.
    Landmarks also have corner handles. Select or drag individual seats.
