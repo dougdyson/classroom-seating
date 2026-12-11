@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.4.17 — header save status and sky backdrop
+
+Checked 10 December 2026. The save status now sits in the header beside Save class (amber when there are unsaved changes), replacing the “Works offline · no account” tag. A soft sky gradient and pale hills SVG sit behind the page, and the header and page content are rounded cards that share one width so the file buttons align with the workspace. The backdrop and cards are removed for printing. All 45 existing tests, syntax checks and standalone build pass. The built HTML was checked in desktop Chrome at a wide width with the fictional example: status wording and amber unsaved state, backdrop, card alignment, and a smooth hill seam. Narrow widths, print preview, Safari and physical devices were not checked for this layout change.
+
 ## Version 0.4.16 — right-aligned version footer
 
 Checked 10 December 2026. Moved the version/update link to the bottom right and removed the permanent footer save reminder. README version-location guidance now says bottom right. All 45 existing tests, syntax checks, standalone build and Pages preparation pass. Source and built HTML passed headless Chrome checks at 1500- and 390-pixel widths with both sidebar sections expanded and collapsed: exact footer wording, right alignment, no page overflow, update anchor/new-tab target and footer hidden in print. Safari and physical devices were not rechecked for this layout-only change.
