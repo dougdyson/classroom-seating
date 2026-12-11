@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.4.13 — preserve group positions during swaps
+
+Checked 10 December 2026. Group swaps replace each student at the other student’s existing list index instead of appending both to the bottom. Two regression tests reproduced the old behavior before the fix and now pass: every first/middle/last combination, unchanged peers and input state, reverse swaps, saved-file order, ordinary open-place moves and confirmed rule exceptions. All 45 core tests, syntax checks and standalone build pass. Source and built HTML passed headless Chrome checks for exact rows after dragging and keyboard swaps, Undo, both completion cues and confirmed exceptions. This domain-only correction does not change pointer handling; physical touch and Safari were not rechecked.
+
 ## Version 0.4.12 — drag students between activity groups
 
 Checked 10 December 2026 with fictional data. Group members support pointer dragging onto another member or an open-place button, accepting substantial overlap of the floating name. Mouse previews follow the pointer; touch previews sit above the finger. The same target receives the preview outline and drop. Page-edge scrolling reaches longer group lists. Existing group move validation handles swaps, capacity and explicit rule exceptions. Person icons, purple selection, blue swap targets and short completion pulses/bounces match the seating chart. Completion feedback also applies to click/keyboard moves, respects reduced motion and is hidden in print.

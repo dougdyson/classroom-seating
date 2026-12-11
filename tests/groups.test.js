@@ -20,3 +20,37 @@ test('80-student balanced grouping stays complete and respects capacities',()=>{
 test('maximum group size leaves room for a larger together unit when equal sizes cannot',()=>{const s=fixture([],6);s.together=[ids(0,1),ids(1,2),ids(2,3)];const r=C.makeGroups(s,{mode:'size',value:4,random:seeded(3)});assert.equal(r.ok,true,r.reason);assert.deepEqual(r.groups.map(g=>g.students.length).sort(),[2,4]);assert.deepEqual(C.groupErrors(s,r.groups,{complete:true}),[]);});
 test('balancing preserves exact pins and new-table exclusions across mixed rules',()=>{const s=fixture([4,4,4],10);s.students.forEach((p,i)=>p.gender=i%2?'Girl':'Boy');s.together=[ids(0,1)];s.apart=[ids(0,4)];s.pinned=ids(0);const original=C.studentSeat(s,'student-0');let r=C.shuffle(s,{balanceGender:true,random:seeded(2)});assert.equal(r.ok,true);assert.equal(r.assignments[original],'student-0');s.assignments=r.assignments;s.pinned=[];for(let i=1;i<=12;i++){const before=locations(s,s.assignments);r=C.shuffle(s,{balanceGender:true,newTable:true,random:seeded(i)});assert.equal(r.ok,true,r.reason);assert.deepEqual(C.placementErrors(s,r.assignments,{complete:true}),[]);for(const [id,group] of locations(s,r.assignments))assert.notEqual(group,before.get(id));s.assignments=r.assignments;}});
 test('partial balance uses whole-class proportions and identifies missing students',()=>{const s=fixture([4,4],8);s.students.forEach((p,i)=>p.gender=i<4?'Girl':'Boy');const loc=new Map(ids(0,1,2,3).map(id=>[id,'table-a']));const r=C.balanceReport(s,loc);assert.equal(r.even,false);assert.equal(r.total,8);assert.match(r.message,/incomplete/);});
+
+test('group swaps exchange exact list positions without reordering other members',()=>{
+  const s=fixture([3,3],6);
+  s.grouping.groups=[{id:'group-a',label:'A',capacity:4,students:ids(0,1,2)},{id:'group-b',label:'B',capacity:4,students:ids(3,4,5)}];
+  const before=C.clone(s);
+  for(let a=0;a<3;a++)for(let b=0;b<3;b++){
+    const result=C.moveGroup(s,`student-${a}`,'group-b',`student-${b+3}`);
+    assert.equal(result.ok,true,result.reason);
+    const expected=[ids(0,1,2),ids(3,4,5)];
+    expected[0][a]=`student-${b+3}`;expected[1][b]=`student-${a}`;
+    assert.deepEqual(result.groups.map(g=>g.students),expected);
+    const next=C.clone(s);next.grouping.groups=result.groups;
+    assert.deepEqual(C.validate(next).grouping.groups,result.groups);
+    const reversed=C.moveGroup(next,`student-${a}`,'group-a',`student-${b+3}`);
+    assert.deepEqual(reversed.groups,s.grouping.groups);
+    assert.deepEqual(s,before);
+  }
+  const move=C.moveGroup(s,'student-1','group-b');
+  assert.equal(move.ok,true);
+  assert.deepEqual(move.groups.map(g=>g.students),[ids(0,2),ids(3,4,5,1)]);
+});
+
+test('confirmed group rule exceptions preserve swap positions and saved rules',()=>{
+  const s=fixture([3,3],6);
+  s.grouping.groups=[{id:'group-a',label:'A',capacity:3,students:ids(0,1,2)},{id:'group-b',label:'B',capacity:3,students:ids(3,4,5)}];
+  s.together=[ids(0,1)];s.apart=[ids(2,3)];
+  const before=C.clone(s),preview=C.moveGroup(s,'student-0','group-b','student-3');
+  assert.equal(preview.requiresOverride,true);assert.equal(preview.groups,undefined);
+  assert.equal(preview.conflicts.length,2);
+  const confirmed=C.moveGroup(s,'student-0','group-b','student-3',{overrideRules:true});
+  assert.equal(confirmed.ok,true);assert.equal(confirmed.conflicts.length,2);
+  assert.deepEqual(confirmed.groups.map(g=>g.students),[ids(3,1,2),ids(0,4,5)]);
+  assert.deepEqual(s,before);
+});

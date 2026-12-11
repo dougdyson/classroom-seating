@@ -209,9 +209,13 @@
     if(!state.students.some(s=>s.id===studentId)||!to||to===from)return {ok:false,reason:'Choose a student and a different group.'};
     if(otherId&&(!from||!to.students.includes(otherId)))return {ok:false,reason:'Choose an existing group member to swap with.'};
     if(!otherId&&to.students.length>=to.capacity)return {ok:false,reason:'This group is full. Select a student in it to swap.'};
-    if(from)from.students=from.students.filter(id=>id!==studentId);
-    if(otherId){to.students=to.students.filter(id=>id!==otherId);from.students.push(otherId);}
-    to.students.push(studentId);
+    if(otherId){
+      from.students[from.students.indexOf(studentId)]=otherId;
+      to.students[to.students.indexOf(otherId)]=studentId;
+    }else{
+      if(from)from.students=from.students.filter(id=>id!==studentId);
+      to.students.push(studentId);
+    }
     const errors=groupErrors(state,groups,{ignoreRules:true});if(errors.length)return {ok:false,reason:errors[0]};
     const conflicts=groupErrors(state,groups);
     if(conflicts.length&&!overrideRules)return {ok:false,reason:conflicts[0],requiresOverride:true,conflicts,swap:!!otherId};
