@@ -181,9 +181,22 @@ Help me try the result in my browser with fictional data, check the downloadable
     applyMove(selectedStudent, result);
   }
   function applyMove(studentId, result) {
-    const name = nameOf(studentId);
+    const name = nameOf(studentId), fromSeat = C.studentSeat(state, studentId);
     remember(); state.assignments = result.assignments; clearSelection();
     changed(result.conflicts.length ? `${name} ${result.swap ? 'swapped seats' : 'moved'}. Student rule exception confirmed. Rules are still saved; Undo is available.` : result.swap ? `${name} swapped seats. Both students’ rules were checked.` : `${name} moved to an empty seat.`);
+    if (result.swap) showSwapFeedback([fromSeat, C.studentSeat(state, studentId)]);
+  }
+  function showSwapFeedback(seatIds) {
+    // Transient decoration only: a new render naturally interrupts the cue.
+    for (const id of seatIds) {
+      const seat = room.querySelector(`[data-seat="${id}"]`);
+      if (!seat) continue;
+      seat.classList.add('swap-complete');
+      const ring = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      for (const [key, value] of Object.entries({class:'swap-ring',x:-62,y:-33,width:124,height:66,rx:14,'aria-hidden':'true','pointer-events':'none'})) ring.setAttribute(key, value);
+      seat.append(ring);
+      setTimeout(() => { ring.remove(); seat.classList.remove('swap-complete'); }, 900);
+    }
   }
   $('overrideDialog').addEventListener('close', () => { pendingMove = null; });
   $('cancelOverrideBtn').onclick = () => $('overrideDialog').close();

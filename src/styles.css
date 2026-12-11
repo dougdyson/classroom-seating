@@ -29,3 +29,11 @@
 @media screen{#room:not(.design) .seat.selected rect{fill:#f1eaff;stroke:#673ab0;stroke-width:4}#room:not(.design) .seat.selected .seat-badge{fill:#673ab0;font-weight:750}.seat .selection-label{fill:#673ab0;font-size:11px;font-weight:750}}
 
 @media print{.seat .selection-label{display:none}}
+
+/* One short completion cue on both swapped seats, without moving hit targets. */
+.seat.swap-complete .swap-ring{fill:none;stroke:#218779;stroke-width:3;stroke-dasharray:none;pointer-events:none;transform-box:fill-box;transform-origin:center;animation:swap-ring-pulse 850ms ease-out both}
+.seat.swap-complete .person{animation:swap-person-bounce 500ms ease-out both}
+@keyframes swap-ring-pulse{0%{opacity:.95;transform:scale(1)}35%{opacity:.7;transform:scale(1.06)}100%{opacity:0;transform:scale(1.12)}}
+@keyframes swap-person-bounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-3px)}65%{transform:translateY(1px)}}
+@media(prefers-reduced-motion:reduce){.seat.swap-complete .swap-ring,.seat.swap-complete .person{animation:none}.seat.swap-complete .swap-ring{opacity:.85}}
+@media print{.swap-ring{display:none}.seat.swap-complete .person{animation:none}}

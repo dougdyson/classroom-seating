@@ -1,5 +1,11 @@
 # Release validation
 
+## Version 0.4.4 — swap completion cue
+
+Checked 10 December 2026 with fictional students. Successful classroom swaps briefly pulse an outer ring on both affected seats and bounce their person icons. The cue is transient DOM decoration, creates no additional Undo entry, and is interrupted by a new render. Reduced-motion users get a static ring instead; printing hides the rings and stops icon motion.
+
+All 43 existing core tests, syntax checks and the standalone build pass. Source and built HTML passed headless Chrome checks for click, keyboard and drag swaps; both seat/animation targets; automatic cleanup; Undo during the cue; reduced-motion styling; print; and no completion cue on blocked swaps, pending/cancelled rule exceptions or empty-seat moves. Confirming a swap exception does play the cue. A frame of the built-app pulse was visually inspected. Physical touch, Safari and Windows browser interactions were not checked for this presentation change.
+
 ## Version 0.4.3 — selected label placement
 
 Checked 10 December 2026. The active student's Selected label is centered below the chair, with a purple double arrow above at the right. A pinned student keeps PIN above and Selected below. All 43 existing core tests, syntax checks and the standalone build pass. Source and built HTML passed headless Chrome checks for label placement/color, pin/unpin markers, clearing selection with Done, and hiding the label in print. The desktop result was visually inspected. This presentation change was not checked on physical touch hardware or in Safari/Windows browsers.
