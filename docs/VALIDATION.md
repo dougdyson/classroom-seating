@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.4.19 — grouped file buttons
+
+Checked 10 December 2026. New class now sits in the header beside Open class and Save class, and Help & customize moved into the workspace beside Undo and Print chart. Button behaviour is unchanged. All 45 existing tests, syntax checks and standalone build pass. The built HTML was checked in desktop Chrome at a wide width with the fictional example: both button rows in the expected order and the Help dialog opening from its new position. Narrow widths, print preview, Safari and physical devices were not rechecked for this layout-only change.
+
 ## Version 0.4.18 — tighter header spacing
 
 Checked 10 December 2026. Reduced the gap between the full-width header and the rounded page card, and the padding above the class name, so the workspace sits a little higher. All 45 existing tests, syntax checks and standalone build pass. The built HTML was checked in desktop Chrome at a wide width with the fictional example. Narrow widths, print preview, Safari and physical devices were not rechecked for this spacing-only change.
