@@ -21,7 +21,8 @@ TABLEMATES — START HERE
    You can also select a name and then its destination. Amber choices ask for
    confirmation. A border pulse and icon bounce confirm a completed move.
    Group names can be edited. Print groups prints the activity groups.
-7. Save class downloads your private class file. Open class restores it.
+7. Save class saves your private class file. Chrome and Edge let you name it
+   and choose a folder; other browsers download it. Open class restores it.
    Nothing is automatically retained after closing. Save before leaving.
 8. Share a saved class file with a co-teacher only through your school's approved
    method. Files contain student names and rules. Copies do not sync.

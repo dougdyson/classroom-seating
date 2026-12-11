@@ -49,7 +49,7 @@ Next time, use your bookmark or double-click the desktop shortcut, then choose *
 
 ### Save your work
 
-**Choose Save class before you close the app. It does not save automatically.** This downloads a class file with your room, students, seats, student rules, optional gender labels, and activity groups. Gender labels are kept out of printed charts and group lists. Next time, open Tablemates and choose **Open class** to pick up where you left off.
+**Choose Save class before you close the app. It does not save automatically.** In Chrome or Edge, a Save window lets you name the class file and choose where to keep it; other browsers put it in your Downloads folder. The file holds your room, students, seats, student rules, optional gender labels, and activity groups. Gender labels are kept out of printed charts and group lists. Next time, open Tablemates and choose **Open class** to pick up where you left off.
 
 Keep that file somewhere private and approved by your school. Some folders on your computer may automatically copy files to cloud storage. Use pretend names when asking an AI for help, and never post a real class file publicly.
 

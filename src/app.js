@@ -535,7 +535,21 @@ Help me try the result in my browser with fictional data, check the downloadable
   $('seatingMode').onclick = () => setMode('seating'); $('roomMode').onclick = () => setMode('room');
   $('className').onchange = e => { if (e.target.value.trim()) { remember(); state.name = e.target.value.trim(); changed(); } else render(); };
   $('undoBtn').onclick = () => { if (!history.length) return; state = history.pop(); dirty=true; clearSelection(); changed('Last change undone.'); };
-  $('saveBtn').onclick = () => { saveFile(JSON.stringify(state,null,2), `${state.name.replace(/[^a-z0-9_-]/gi,'-') || 'class'}.classroom.json`, 'application/json'); markSaved(); render(); say('Class file downloaded. Keep it somewhere private; open it to resume or share a copy with a co-teacher.'); };
+  // Chrome and Edge offer a native Save As window (name and folder). Other browsers download the file.
+  $('saveBtn').onclick = async () => {
+    const content = JSON.stringify(state,null,2), filename = `${state.name.replace(/[^a-z0-9_-]/gi,'-') || 'class'}.classroom.json`;
+    if (typeof window.showSaveFilePicker === 'function') {
+      let handle = null;
+      try { handle = await window.showSaveFilePicker({ suggestedName: filename, types: [{ description: 'Tablemates class file', accept: { 'application/json': ['.json'] } }] }); }
+      catch (e) { if (e?.name === 'AbortError') { say('Save cancelled. Your changes are still here, but not saved to a file.'); return; } }
+      if (handle) {
+        try { const file = await handle.createWritable(); await file.write(content); await file.close(); }
+        catch { say('The class file could not be saved there. Your changes are still here; try saving to another folder.', true); return; }
+        markSaved(); render(); say(`Saved ${handle.name}. Keep it somewhere private; open it to resume or share a copy with a co-teacher.`); return;
+      }
+    }
+    saveFile(content, filename, 'application/json'); markSaved(); render(); say('Class file downloaded. Keep it somewhere private; open it to resume or share a copy with a co-teacher.');
+  };
   $('openBtn').onclick = () => $('classFile').click();
   $('classFile').onchange = async e => {
     const file = e.target.files[0]; e.target.value=''; if (!file) return;
