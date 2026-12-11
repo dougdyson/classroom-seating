@@ -20,7 +20,7 @@
 @media print{.balance-status,.group-destination{display:none!important}.groups-mode .group-board{display:grid;grid-template-columns:repeat(3,1fr);padding:10px 0}.group-student{border:0;background:white!important;color:black;padding:2px;min-height:0;margin:4px 0}.group-student span{display:none}.activity-group h2 input{padding:0;border:0}.groups-mode .room-panel{overflow:visible}.groups-mode .activity-group{background:white}.groups-mode .group-board{gap:12px}}
 
 /* The student count stays visible when the roster is tucked away. */
-.roster-toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;border:0;border-radius:6px;background:transparent;font:inherit;letter-spacing:inherit;text-align:left}.roster-toggle:hover{background:#f0f7f6}.roster-toggle .count{float:none;margin-left:auto;flex-shrink:0}.roster-toggle svg{width:16px;height:16px;flex-shrink:0;fill:none;stroke:var(--teal);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.roster-toggle[aria-expanded="false"] svg{transform:rotate(-90deg)}.roster-section.is-collapsed h2{margin-bottom:0}
+.section-toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;border:0;border-radius:6px;background:transparent;font:inherit;letter-spacing:inherit;text-align:left}.section-toggle:hover{background:#f0f7f6}.section-toggle .count{float:none;margin-left:auto;flex-shrink:0}.section-toggle svg{width:16px;height:16px;flex-shrink:0;fill:none;stroke:var(--teal);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.section-toggle[aria-expanded="false"] svg{transform:rotate(-90deg)}.side-section.is-collapsed h2{margin-bottom:0}
 
 /* Outline the chair that will receive the floating name on release. */
 .seat.drop-target rect{stroke-width:4}
