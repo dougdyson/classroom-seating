@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.4.20 — nobody sits alone
+
+Checked 10 December 2026. When seats outnumber students, seating shuffles start from an evenly spread layout and improve it with bounded, rule-checked moves and swaps: nobody alone at a table, tables filled evenly for their size, then gender balance when requested. Pins, keep-apart/together rules and the new-table requirement still come first; activity groups are unchanged. Four new tests (49 in total) cover lone students, even filling with varied partners over 300 seeds, pins, rules, new-table mode, keep-together units and gender balance; three of them fail against 0.4.19. An 800-shuffle stress run over random rooms and class sizes, with and without gender balance, found no avoidable lone students or unneeded empty tables. Fifteen shuffles of the fictional example in the built app in desktop Chrome all gave tables of 3 and 4. Safari, physical devices and real rule-heavy classes were not checked.
+
 ## Version 0.4.19 — grouped file buttons
 
 Checked 10 December 2026. New class now sits in the header beside Open class and Save class, and Help & customize moved into the workspace beside Undo and Print chart. Button behaviour is unchanged. All 45 existing tests, syntax checks and standalone build pass. The built HTML was checked in desktop Chrome at a wide width with the fictional example: both button rows in the expected order and the Help dialog opening from its new position. Narrow widths, print preview, Safari and physical devices were not rechecked for this layout-only change.
