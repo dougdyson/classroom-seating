@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.4.3 — selected label placement
+
+Checked 10 December 2026. The active student's Selected label is centered below the chair, with a purple double arrow above at the right. A pinned student keeps PIN above and Selected below. All 43 existing core tests, syntax checks and the standalone build pass. Source and built HTML passed headless Chrome checks for label placement/color, pin/unpin markers, clearing selection with Done, and hiding the label in print. The desktop result was visually inspected. This presentation change was not checked on physical touch hardware or in Safari/Windows browsers.
+
 ## Version 0.4.2 — forgiving student drops and clear selection
 
 Checked 10 December 2026 with fictional students. Reproduced a missed drop when the old floating name covered a chair but the cursor was below it. Mouse previews now follow the cursor; touch previews stay above the finger. Both highlight and drop use the floating name's position, accepting at least a quarter-name overlap with the closest chair. Pins and teacher-confirmed rule exceptions still use the existing move checks.

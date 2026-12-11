@@ -26,4 +26,6 @@
 .seat.drop-target rect{stroke-width:4}
 
 /* The selected student stays distinct from blue swap destinations, even pinned. */
-@media screen{#room:not(.design) .seat.selected rect{fill:#f1eaff;stroke:#673ab0;stroke-width:4}#room:not(.design) .seat.selected .seat-badge{fill:#673ab0;font-size:11px;font-weight:750}}
+@media screen{#room:not(.design) .seat.selected rect{fill:#f1eaff;stroke:#673ab0;stroke-width:4}#room:not(.design) .seat.selected .seat-badge{fill:#673ab0;font-weight:750}.seat .selection-label{fill:#673ab0;font-size:11px;font-weight:750}}
+
+@media print{.seat .selection-label{display:none}}
