@@ -284,6 +284,20 @@
     const dx = s.rx * (t.w / 2 + 24), dy = s.ry * (t.h / 2 + 40), a = t.angle * Math.PI / 180;
     return { x: t.x + dx * Math.cos(a) - dy * Math.sin(a), y: t.y + dx * Math.sin(a) + dy * Math.cos(a) };
   }
+  function seatDropTarget(state, point) {
+    if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > 1200 || point.y < 0 || point.y > 850) return null;
+    let closest = null, distance = Infinity;
+    for (const table of state.tables) for (const seat of table.seats) {
+      const pos = seatPosition(table, seat), dx = Math.abs(point.x - pos.x), dy = Math.abs(point.y - pos.y);
+      // Match the 130x40 floating name against the 116x58 chair. A quarter
+      // overlap is enough; choose the nearest chair without filtering by rules.
+      const overlapX = Math.max(0, Math.min(116, 123 - dx));
+      const overlapY = Math.max(0, Math.min(40, 49 - dy));
+      const squared = dx * dx + dy * dy;
+      if (overlapX * overlapY >= 1300 && squared < distance) { closest = seat.id; distance = squared; }
+    }
+    return closest;
+  }
   function resizeFurniture(table, corner, dx, dy) {
     if (!['nw', 'ne', 'sw', 'se'].includes(corner) || !Number.isFinite(dx) || !Number.isFinite(dy)) throw new Error('Choose a furniture corner and a finite movement.');
     const sx = corner.endsWith('e') ? 1 : -1, sy = corner.startsWith('s') ? 1 : -1;
@@ -303,7 +317,7 @@
     fraction = clamp(fraction, 0, 1);
     return { x: clamp(table.x + worldX * fraction, 0, 1200), y: clamp(table.y + worldY * fraction, 0, 850), w: table.w + (w - table.w) * fraction, h: table.h + (h - table.h) * fraction };
   }
-  const api = { clone, uid, seatList, studentSeat, tableForSeat, makeSeats, makeTable, demo, placementErrors, move, shuffle, validate, parseRoster, seatPosition, resizeFurniture, resizeTable: resizeFurniture, emptyGrouping, ruleErrors, balanceReport, groupLocations, groupErrors, makeGroups, moveGroup };
+  const api = { clone, uid, seatList, studentSeat, tableForSeat, makeSeats, makeTable, demo, placementErrors, move, shuffle, validate, parseRoster, seatPosition, seatDropTarget, resizeFurniture, resizeTable: resizeFurniture, emptyGrouping, ruleErrors, balanceReport, groupLocations, groupErrors, makeGroups, moveGroup };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Tablemates = api;
 })(globalThis);

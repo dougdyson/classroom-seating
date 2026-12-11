@@ -1,5 +1,13 @@
 # Release validation
 
+## Version 0.4.2 — forgiving student drops and clear selection
+
+Checked 10 December 2026 with fictional students. Reproduced a missed drop when the old floating name covered a chair but the cursor was below it. Mouse previews now follow the cursor; touch previews stay above the finger. Both highlight and drop use the floating name's position, accepting at least a quarter-name overlap with the closest chair. Pins and teacher-confirmed rule exceptions still use the existing move checks.
+
+All 43 core tests, syntax checks and the standalone build pass. New core cases cover partial overlap, distant/off-room drops, nearest-seat choice, occupied/pinned destinations and rotated seat positions. Isolated headless Chrome checks passed against source and built HTML via localhost: all four empty demo chairs, horizontal and vertical near misses, swaps, Undo, Escape and pointer cancellation, distant misses, pinned students, exception Cancel/Confirm, floating-preview cleanup, save/reopen, keyboard selection and print hiding the selection label. Downloaded class files retain the move and saved rule. An emulated touch drag in the built app confirmed preview/drop alignment. The selected student's purple outline and Selected/Pin label were visually inspected.
+
+Direct-file navigation, physical touch, Safari, Windows browser interactions and screen readers were not tested for this release. No schema or storage changes.
+
 ## Version 0.4.1 — collapsible student section
 
 Checked 10 December 2026 with fictional students. All 40 core tests, syntax checks and the standalone build pass. Chromium checks against both source and built HTML via localhost passed: expanded by default; mouse, Enter and Space toggle the whole header; the count remains visible; roster controls hide together; focus stays on the toggle; Student rules moves upward without clearing an unfinished rule choice; and collapsing does not create an Undo entry. Collapse state and roster scroll position survive tab changes and shuffles. Appending a student updates the count, the More students scroll cue still works, and narrow layouts remain usable. Refresh starts expanded again. The collapsed desktop sidebar was visually inspected.

@@ -144,8 +144,8 @@ Help me try the result in my browser with fictional data, check the downloadable
       const candidate = mode === 'seating' && selectedStudent ? C.move(state, selectedStudent, s.id) : null;
       const active = selectedStudent === student && student || selectedSeat === s.id;
       const cls = candidate && !active ? candidate.ok ? candidate.swap ? 'swap' : 'valid' : candidate.requiresOverride ? 'exception' : 'blocked' : '';
-      const badge = candidate?.ok ? candidate.swap ? '↔' : '+' : candidate?.requiresOverride ? '!' : pinned ? 'PIN' : '';
-      const label = `${name || 'Empty seat'}, ${t.label}, seat ${i + 1}${pinned ? ', pinned' : ''}${candidate && !active ? candidate.ok ? candidate.swap ? ', swap available' : ', move available' : ', ' + candidate.reason + (candidate.requiresOverride ? ' Confirm an exception to move here.' : '') : ''}`;
+      const badge = active && mode === 'seating' ? pinned ? 'SELECTED · PIN' : 'SELECTED' : candidate?.ok ? candidate.swap ? '↔' : '+' : candidate?.requiresOverride ? '!' : pinned ? 'PIN' : '';
+      const label = `${name || 'Empty seat'}, ${t.label}, seat ${i + 1}${active ? ', selected' : ''}${pinned ? ', pinned' : ''}${candidate && !active ? candidate.ok ? candidate.swap ? ', swap available' : ', move available' : ', ' + candidate.reason + (candidate.requiresOverride ? ' Confirm an exception to move here.' : '') : ''}`;
       const chunks = name ? name.length <= 13 ? [name] : (() => { const words = name.split(' '), at = words.length > 1 ? Math.ceil(words.length / 2) : 1; return words.length > 1 ? [words.slice(0, at).join(' '), words.slice(at).join(' ')] : [name.slice(0, 13), name.slice(13)]; })() : [];
       svg += `<g class="seat ${student ? 'occupied' : 'empty'} ${active ? 'selected' : ''} ${pinned ? 'pinned' : ''} ${cls}" data-seat="${s.id}" data-table="${t.id}" role="button" tabindex="0" aria-label="${esc(label)}" transform="translate(${pos.x} ${pos.y})"><title>${esc(label)}</title><rect x="-58" y="-29" width="116" height="58" rx="10"/>${student ? `<circle class="person" cx="-40" cy="-7" r="5"/><path class="person" d="M-48 10 Q-48 -1 -40 -1 Q-32 -1 -32 10 Z"/>${chunks.map((line, j) => `<text x="8" y="${chunks.length === 1 ? 5 : j ? 14 : -3}" text-anchor="middle">${esc(line.length > 14 ? line.slice(0, 13) + '…' : line)}</text>`).join('')}` : '<text class="empty-text" text-anchor="middle" y="5">Empty seat</text>'}${badge ? `<text class="seat-badge" x="48" y="-35" text-anchor="end">${badge}</text>` : ''}</g>`;
     }));
@@ -315,6 +315,13 @@ Help me try the result in my browser with fictional data, check the downloadable
     }
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const seat = e.target.closest('[data-seat]'), obj = e.target.closest('[data-object]'); if (seat) targetSeat(seat.dataset.seat); else if (obj && mode === 'room') { selectedObject = obj.dataset.object; selectedSeat = null; render(); } } });
   function point(e) { return new DOMPoint(e.clientX, e.clientY).matrixTransform(room.getScreenCTM().inverse()); }
+  function studentDragPoint(e, drag) {
+    const p = point(e);
+    // Lift touch previews above the finger; mouse previews stay under the cursor.
+    // Rendering and dropping must use this same point.
+    p.y -= drag.pointerType === 'touch' ? 42 : 0;
+    return p;
+  }
   room.addEventListener('pointerdown', e => {
     if (gesture || e.button !== 0) return;
     const seatEl = e.target.closest('[data-seat]'), objEl = e.target.closest('[data-object]'), resize = e.target.closest('[data-resize]')?.dataset.resize;
@@ -322,7 +329,7 @@ Help me try the result in my browser with fictional data, check the downloadable
     const p = point(e), seatId = seatEl?.dataset.seat, student = state.assignments[seatId];
     if (mode === 'seating' && !student) return;
     const obj = objectOf(seatEl?.dataset.table || objEl?.dataset.object);
-    gesture = { pointerId:e.pointerId, start:p, seatId, student, objId:obj?.id, resize, before:C.clone(state), active:false };
+    gesture = { pointerId:e.pointerId, pointerType:e.pointerType, start:p, seatId, student, objId:obj?.id, resize, before:C.clone(state), active:false };
     room.setPointerCapture(e.pointerId);
     if (mode === 'seating') gesture.timer = setTimeout(() => { if (gesture) { gesture.active = true; selectStudent(gesture.student); } }, 300);
   });
@@ -334,9 +341,13 @@ Help me try the result in my browser with fictional data, check the downloadable
     if (mode === 'seating') {
       e.preventDefault();
       renderRoom();
+      const preview = studentDragPoint(e, gesture);
+      const destination = C.seatDropTarget(state, preview);
+      if (destination && destination !== gesture.seatId) room.querySelector(`[data-seat="${destination}"]`)?.classList.add('drop-target');
       const ghost = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       ghost.setAttribute('pointer-events', 'none');
-      ghost.setAttribute('transform', `translate(${p.x} ${p.y - 42})`);
+      ghost.setAttribute('data-drag-preview', '');
+      ghost.setAttribute('transform', `translate(${preview.x} ${preview.y})`);
       ghost.innerHTML = `<rect x="-65" y="-20" width="130" height="40" rx="10" fill="#176b64" opacity=".95"/><text text-anchor="middle" y="5" fill="white" font-size="14">${esc(nameOf(gesture.student).slice(0,18))}</text>`;
       room.append(ghost);
       return;
@@ -377,8 +388,9 @@ Help me try the result in my browser with fictional data, check the downloadable
       say(g.resize ? `${isTable(objectOf(g.objId)) ? 'Table' : 'Landmark'} resized. Undo is available.` : 'Layout moved.');
     }
     else {
-      const target = document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-seat]');
-      if (target && target.dataset.seat !== g.seatId) targetSeat(target.dataset.seat);
+      const targetId = C.seatDropTarget(state, studentDragPoint(e, g));
+      renderRoom();
+      if (targetId && targetId !== g.seatId) targetSeat(targetId);
       else { render(); say('Choose a highlighted seat, or tap Done to cancel.'); }
     }
   }
