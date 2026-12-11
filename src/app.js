@@ -35,6 +35,9 @@ Help me try the result in my browser with fictional data, check the downloadable
     }).join('');
   }
   function say(message, error = false) { $('status').textContent = message; $('status').className = error ? 'error' : ''; }
+  // The class as last opened or saved. Undoing (or editing) back to it clears the unsaved warning.
+  let saved = { json: JSON.stringify(state), example: true };
+  function markSaved() { saved = { json: JSON.stringify(state), example }; dirty = false; }
   function remember() { history.push(C.clone(state)); if (history.length > 40) history.shift(); dirty = true; example = false; }
   function changed(message) { render(); if (message) say(message); }
   function clearSelection() { selectedStudent = null; selectedObject = null; selectedSeat = null; }
@@ -184,6 +187,7 @@ Help me try the result in my browser with fictional data, check the downloadable
   function render() {
     clearGroupGesture();
     $('className').value = state.name;
+    if (dirty && JSON.stringify(state) === saved.json) { dirty = false; example = saved.example; }
     $('fileStatus').classList.toggle('unsaved', !example && dirty);
     $('fileStatus').textContent = example ? 'Fictional example · try a move, or add your class.' : dirty ? 'Unsaved changes · save a class file to keep your work.' : 'Class file ready · changes stay here until you save again.';
     $('undoBtn').disabled = !history.length;
@@ -531,11 +535,11 @@ Help me try the result in my browser with fictional data, check the downloadable
   $('seatingMode').onclick = () => setMode('seating'); $('roomMode').onclick = () => setMode('room');
   $('className').onchange = e => { if (e.target.value.trim()) { remember(); state.name = e.target.value.trim(); changed(); } else render(); };
   $('undoBtn').onclick = () => { if (!history.length) return; state = history.pop(); dirty=true; clearSelection(); changed('Last change undone.'); };
-  $('saveBtn').onclick = () => { saveFile(JSON.stringify(state,null,2), `${state.name.replace(/[^a-z0-9_-]/gi,'-') || 'class'}.classroom.json`, 'application/json'); dirty=false; render(); say('Class file downloaded. Keep it somewhere private; open it to resume or share a copy with a co-teacher.'); };
+  $('saveBtn').onclick = () => { saveFile(JSON.stringify(state,null,2), `${state.name.replace(/[^a-z0-9_-]/gi,'-') || 'class'}.classroom.json`, 'application/json'); markSaved(); render(); say('Class file downloaded. Keep it somewhere private; open it to resume or share a copy with a co-teacher.'); };
   $('openBtn').onclick = () => $('classFile').click();
   $('classFile').onchange = async e => {
     const file = e.target.files[0]; e.target.value=''; if (!file) return;
-    try { if (file.size > 2000000) throw new Error('Class files must be smaller than 2 MB.'); const next = C.validate(JSON.parse(await file.text())); if (dirty && !confirm('Open this class instead of your unsaved work? Save first if you want to keep it.')) return; remember(); state=next; dirty=false; clearSelection(); setMode('seating'); say(`Opened ${state.name}. ${C.placementErrors(state).length ? 'This plan has keep-apart conflicts; review the warning above the chart.' : 'Ready to arrange.'}`); }
+    try { if (file.size > 2000000) throw new Error('Class files must be smaller than 2 MB.'); const next = C.validate(JSON.parse(await file.text())); if (dirty && !confirm('Open this class instead of your unsaved work? Save first if you want to keep it.')) return; remember(); state=next; markSaved(); clearSelection(); setMode('seating'); say(`Opened ${state.name}. ${C.placementErrors(state).length ? 'This plan has keep-apart conflicts; review the warning above the chart.' : 'Ready to arrange.'}`); }
     catch(err) { say(`Could not open class: ${err.message}. Your current class is unchanged.`,true); }
   };
   $('newBtn').onclick = () => { if (!confirm('Start an empty class? Save your current class first if you want to keep it. You can also Undo.')) return; remember(); state={format:'tablemates',version:2,name:'New classroom',students:[],tables:[],landmarks:[],assignments:{},pinned:[],apart:[],together:[],balanceGender:false,grouping:C.emptyGrouping()}; setMode('room'); say('Start by adding a table or room landmark.'); };
