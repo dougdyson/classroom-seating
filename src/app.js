@@ -25,6 +25,13 @@ Help me try the result in my browser with fictional data, check the downloadable
   const nameOf = id => state.students.find(s => s.id === id)?.name || 'Student';
   const objectOf = id => [...state.tables, ...state.landmarks].find(o => o.id === id);
   const isTable = o => !!o?.seats;
+  function studentRuleDetails(studentId) {
+    if (!studentId) return '';
+    return [['apart', 'Keep apart from'], ['together', 'Keep together with']].map(([kind, label]) => {
+      const names = state[kind].filter(pair => pair.includes(studentId)).map(([a, b]) => nameOf(a === studentId ? b : a));
+      return names.length ? `\n${label}: ${names.join(', ')}` : '';
+    }).join('');
+  }
   function say(message, error = false) { $('status').textContent = message; $('status').className = error ? 'error' : ''; }
   function remember() { history.push(C.clone(state)); if (history.length > 40) history.shift(); dirty = true; example = false; }
   function changed(message) { render(); if (message) say(message); }
@@ -145,7 +152,7 @@ Help me try the result in my browser with fictional data, check the downloadable
       const active = selectedStudent === student && student || selectedSeat === s.id;
       const cls = candidate && !active ? candidate.ok ? candidate.swap ? 'swap' : 'valid' : candidate.requiresOverride ? 'exception' : 'blocked' : '';
       const badge = active && mode === 'seating' ? pinned ? 'PIN' : '↔' : candidate?.ok ? candidate.swap ? '↔' : '+' : candidate?.requiresOverride ? '!' : pinned ? 'PIN' : '';
-      const label = `${name || 'Empty seat'}, ${t.label}, seat ${i + 1}${active ? ', selected' : ''}${pinned ? ', pinned' : ''}${candidate && !active ? candidate.ok ? candidate.swap ? ', swap available' : ', move available' : ', ' + candidate.reason + (candidate.requiresOverride ? ' Confirm an exception to move here.' : '') : ''}`;
+      const label = `${name || 'Empty seat'}, ${t.label}, seat ${i + 1}${active ? ', selected' : ''}${pinned ? ', pinned' : ''}${candidate && !active ? candidate.ok ? candidate.swap ? ', swap available' : ', move available' : ', ' + candidate.reason + (candidate.requiresOverride ? ' Confirm an exception to move here.' : '') : ''}${studentRuleDetails(student)}`;
       const chunks = name ? name.length <= 13 ? [name] : (() => { const words = name.split(' '), at = words.length > 1 ? Math.ceil(words.length / 2) : 1; return words.length > 1 ? [words.slice(0, at).join(' '), words.slice(at).join(' ')] : [name.slice(0, 13), name.slice(13)]; })() : [];
       svg += `<g class="seat ${student ? 'occupied' : 'empty'} ${active ? 'selected' : ''} ${pinned ? 'pinned' : ''} ${cls}" data-seat="${s.id}" data-table="${t.id}" role="button" tabindex="0" aria-label="${esc(label)}" transform="translate(${pos.x} ${pos.y})"><title>${esc(label)}</title><rect x="-58" y="-29" width="116" height="58" rx="10"/>${student ? `<circle class="person" cx="-40" cy="-7" r="5"/><path class="person" d="M-48 10 Q-48 -1 -40 -1 Q-32 -1 -32 10 Z"/>${chunks.map((line, j) => `<text x="8" y="${chunks.length === 1 ? 5 : j ? 14 : -3}" text-anchor="middle">${esc(line.length > 14 ? line.slice(0, 13) + '…' : line)}</text>`).join('')}` : '<text class="empty-text" text-anchor="middle" y="5">Empty seat</text>'}${badge ? `<text class="seat-badge" x="48" y="-35" text-anchor="end">${badge}</text>` : ''}${active && mode === 'seating' ? '<text class="selection-label" x="0" y="44" text-anchor="middle">SELECTED</text>' : ''}</g>`;
     }));

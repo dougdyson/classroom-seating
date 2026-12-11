@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.4.10 — student rules in seat hover text
+
+Checked 10 December 2026. Occupied seats include saved keep-apart and keep-together partners on separate lines below the existing seat details, in both the SVG title and accessible label. All 43 existing core tests, syntax checks and the standalone build pass. Source and built HTML passed headless Chrome checks with fictional data for both ends of a rule, multiple partners, no rules on unrelated/empty seats, escaped names, retained pin details, matching accessible labels, rule removal/Undo and Room mode. Native tooltip appearance and screen-reader speech were not visually or audibly verified; Safari and physical touch were not checked. No rule, assignment or storage behavior changed.
+
 ## Version 0.4.9 — singular Room tab
 
 Checked 10 December 2026. Corrected the tab and its README/quick-start references to Room, singular. Parsed source and built HTML to verify the exact tab label and confirmed the panel still uses Room designer. All 43 existing core tests, syntax checks and the standalone build pass. This is a text-only follow-up to the 0.4.8 layout check.
