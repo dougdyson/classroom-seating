@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.4.6 — both names in swap status
+
+Checked 10 December 2026. The seating status names both students after a swap, including teacher-confirmed rule exceptions. All 43 existing core tests, syntax checks and the standalone build pass. Source and built HTML passed headless Chrome checks for the exact Rory/Maya swap message, the Alex/Harper exception message, unchanged empty-seat wording and both completion rings. No domain or storage changes.
+
 ## Version 0.4.5 — completion cue for empty-seat moves
 
 Checked 10 December 2026. Successful moves to empty seats now pulse and bounce the destination, including placement of an unseated student. Swaps retain the cue on both seats. All 43 existing core tests, syntax checks and the standalone build pass. Source and built HTML passed headless Chrome checks for click, keyboard and partial-overlap drag moves; unseated placement; one destination cue; cleanup and Undo; reduced motion; swap regression; and rule-exception Cancel/Confirm. Physical touch and Safari/Windows interactions were not checked for this small extension.

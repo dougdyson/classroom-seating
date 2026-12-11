@@ -182,8 +182,9 @@ Help me try the result in my browser with fictional data, check the downloadable
   }
   function applyMove(studentId, result) {
     const name = nameOf(studentId), fromSeat = C.studentSeat(state, studentId);
+    const action = result.swap ? `${name} swapped seats with ${nameOf(result.assignments[fromSeat])}` : `${name} moved to an empty seat`;
     remember(); state.assignments = result.assignments; clearSelection();
-    changed(result.conflicts.length ? `${name} ${result.swap ? 'swapped seats' : 'moved'}. Student rule exception confirmed. Rules are still saved; Undo is available.` : result.swap ? `${name} swapped seats. Both students’ rules were checked.` : `${name} moved to an empty seat.`);
+    changed(result.conflicts.length ? `${action}. Student rule exception confirmed. Rules are still saved; Undo is available.` : result.swap ? `${action}. Both students’ rules were checked.` : `${action}.`);
     const toSeat = C.studentSeat(state, studentId);
     showSeatMoveFeedback(result.swap ? [fromSeat, toSeat] : [toSeat]);
   }
