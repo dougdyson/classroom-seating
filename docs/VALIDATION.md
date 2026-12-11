@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.4.25 — room orientation and hillside cleanup
+
+Checked 11 December 2026. Removed the fixed “FRONT OF ROOM” label so it no longer overlaps a student or assumes a classroom orientation. Lowered the lone decorative tree seven pixels so its trunk meets the hillside. All 50 tests, syntax checks and the official release build pass. Verified the label removal and grounded tree in the standalone app in desktop Chrome with fictional students. The ordinary build displayed the custom-version label; the official release build displayed “Tablemates 0.4.25”. Safari, Firefox, narrow screens and physical touch devices were not rechecked.
+
 ## Version 0.4.24 — made-with-love credit
 
 Checked 11 December 2026. A small “Made with 💚 by Doug Dyson” credit sits at the very bottom of the page, below the app, linking to his LinkedIn profile in a new tab; it is hidden when printing. Cosmetic only: no change to class files, seating or saving. All 50 tests, syntax checks and release build pass. Checked in desktop Chrome at a wide window. Narrow screens, Safari, Firefox and physical devices were not checked.

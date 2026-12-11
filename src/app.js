@@ -256,7 +256,7 @@ Help me try the result in my browser with fictional data, check the downloadable
   function renderRoom() {
     room.classList.toggle('design', mode === 'room');
     const people = new Map(state.students.map(s => [s.id, s.name]));
-    let svg = '<defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#e6edf1"/></pattern></defs><rect width="1200" height="850" fill="url(#grid)"/><text x="600" y="106" text-anchor="middle" fill="#8a9aa4" font-size="11" letter-spacing="3">FRONT OF ROOM</text>';
+    let svg = '<defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#e6edf1"/></pattern></defs><rect width="1200" height="850" fill="url(#grid)"/>';
     state.landmarks.forEach(m => { svg += `<g class="landmark ${selectedObject === m.id ? 'selected' : ''}" data-object="${m.id}" role="button" tabindex="0" aria-label="${esc(m.label)}" transform="translate(${m.x} ${m.y}) rotate(${m.angle})"><rect x="${-m.w / 2}" y="${-m.h / 2}" width="${m.w}" height="${m.h}" rx="${m.kind === 'door' ? 2 : 6}"/><text text-anchor="middle" dominant-baseline="middle">${esc(m.label)}</text></g>`; });
     state.tables.forEach(t => {
       const n = t.seats.filter(s => state.assignments[s.id]).length;

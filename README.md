@@ -61,9 +61,9 @@ Each copy is separate: changes made by one teacher do not automatically appear f
 
 ## Update Tablemates
 
-**The latest version is Tablemates 0.4.24.** If the number at the bottom right of your app matches, you are up to date.
+**The latest version is Tablemates 0.4.25.** If the number at the bottom right of your app matches, you are up to date.
 
-**For this update:** earlier class files open in Tablemates 0.4.24. Newly saved files include the added rules and activity groups and need 0.4.0 or later. Ask co-teachers to update their app before opening a new file you share.
+**For this update:** earlier class files open in Tablemates 0.4.25. Newly saved files include the added rules and activity groups and need 0.4.0 or later. Ask co-teachers to update their app before opening a new file you share.
 
 Tablemates does not update automatically. Refreshing the app opens the same downloaded copy. To get a new version:
 
