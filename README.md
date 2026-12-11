@@ -75,7 +75,7 @@ If you put the updated app in a different folder, or your bookmark or shortcut s
 
 If the bottom of your app says **Custom version, based on Tablemates 0.4.x**, your copy has been changed, usually by you and an AI assistant. It keeps working and still opens your class files, so you can keep using it. Downloading a new version replaces the app file, which would remove your changes. If you want something from a newer version, download it and ask your assistant to make your changes again, using the customization prompt in **Help & customize**. The label is a helpful note, not a lock.
 
-**For this update:** earlier class files open in Tablemates 0.4.23. Newly saved files include the added rules and activity groups and need 0.4.0 or later. Ask co-teachers to update their app before opening a new file you share.
+**For this update:** earlier class files open in Tablemates 0.4.24. Newly saved files include the added rules and activity groups and need 0.4.0 or later. Ask co-teachers to update their app before opening a new file you share.
 
 ## Customize the app with your own changes
 

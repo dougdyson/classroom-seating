@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.4.24 — made-with-love credit
+
+Checked 11 December 2026. A small “Made with 💚 by Doug Dyson” credit sits at the very bottom of the page, below the app, linking to his LinkedIn profile in a new tab; it is hidden when printing. Cosmetic only: no change to class files, seating or saving. All 50 tests, syntax checks and release build pass. Checked in desktop Chrome at a wide window. Narrow screens, Safari, Firefox and physical devices were not checked.
+
 ## Version 0.4.23 — custom version label
 
 Checked 10 December 2026. Official releases are built with `npm run release`, which records a fingerprint of the app's inlined styles and scripts. When that code no longer matches, or for an ordinary build, the footer and Help show “Custom version, based on Tablemates x.y.z” and link to the README's Custom versions section; the handover prompt asks assistants to build on custom copies, and the in-app copy adds a note naming the base version. No network access is involved. All 50 tests (one new), syntax checks and both build modes pass. In desktop Chrome: the official build showed the plain version; the same build with one CSS value edited, and an ordinary build, showed the custom label, link, Help line and prompt note. Page-text-only edits are not detected, and the label is not tamper-proof. Safari, Firefox and physical devices were not checked.
