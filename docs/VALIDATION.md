@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.4.18 — tighter header spacing
+
+Checked 10 December 2026. Reduced the gap between the full-width header and the rounded page card, and the padding above the class name, so the workspace sits a little higher. All 45 existing tests, syntax checks and standalone build pass. The built HTML was checked in desktop Chrome at a wide width with the fictional example. Narrow widths, print preview, Safari and physical devices were not rechecked for this spacing-only change.
+
 ## Version 0.4.17 — header save status and sky backdrop
 
 Checked 10 December 2026. The save status now sits in the header beside Save class (amber when there are unsaved changes), replacing the “Works offline · no account” tag. A soft sky gradient and pale hills SVG sit behind the page, the page content sits in one rounded card, and the full-width white header lines up its logo and file buttons with that card’s content. The backdrop and cards are removed for printing. All 45 existing tests, syntax checks and standalone build pass. The built HTML was checked in desktop Chrome at a wide width with the fictional example: status wording and amber unsaved state, backdrop, header and card alignment, and a smooth hill seam. Narrow widths, print preview, Safari and physical devices were not checked for this layout change.
