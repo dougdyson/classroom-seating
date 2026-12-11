@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.4.16 — right-aligned version footer
+
+Checked 10 December 2026. Moved the version/update link to the bottom right and removed the permanent footer save reminder. README version-location guidance now says bottom right. All 45 existing tests, syntax checks, standalone build and Pages preparation pass. Source and built HTML passed headless Chrome checks at 1500- and 390-pixel widths with both sidebar sections expanded and collapsed: exact footer wording, right alignment, no page overflow, update anchor/new-tab target and footer hidden in print. Safari and physical devices were not rechecked for this layout-only change.
+
 ## Version 0.4.15 — clearer footer wording
 
 Checked 10 December 2026. Added “You are using” before the linked app version. Parsed source and built HTML to verify the full wording and retained update-section URL/new-tab target. All 45 existing tests, syntax checks and standalone build pass. This is a text-only follow-up to 0.4.14.

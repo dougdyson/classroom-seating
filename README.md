@@ -66,11 +66,11 @@ Tablemates does not update automatically. Refreshing the app opens the same down
 2. **[Download the latest Tablemates](https://github.com/dougdyson/classroom-seating/releases/latest/download/Tablemates-offline.zip).** Extract the ZIP: on Windows, right-click it and choose **Extract All**; on a Mac, double-click it.
 3. **Replace the app file.** Copy the new **Tablemates.html** into the folder where you normally keep the app. Choose **Replace** when asked. Replace only **Tablemates.html**—keep your saved class files. If you have customized the app yourself, keep a copy of your customized app before replacing it.
 4. **Open the updated Tablemates.html.** The pretend class appears first; your saved work has not been lost. Choose **Open class** and select the class file you saved in step 1.
-5. **Check your room and students, then save again.** Keep the earlier class file as your backup. You can check the app's version number at the bottom left of the app or in **Help & customize**. Click the footer version to open these update instructions on GitHub.
+5. **Check your room and students, then save again.** Keep the earlier class file as your backup. You can check the app's version number at the bottom right of the app or in **Help & customize**. Click the footer version to open these update instructions on GitHub.
 
 If you put the updated app in a different folder, or your bookmark or shortcut still opens the old copy, create a new one using [Keep it handy](#keep-it-handy).
 
-**For this update:** earlier class files open in Tablemates 0.4.15. Newly saved files include the added rules and activity groups and need 0.4.0 or later. Ask co-teachers to update their app before opening a new file you share.
+**For this update:** earlier class files open in Tablemates 0.4.16. Newly saved files include the added rules and activity groups and need 0.4.0 or later. Ask co-teachers to update their app before opening a new file you share.
 
 ## Customize the app with your own changes
 
