@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.4.23 — custom version label
+
+Checked 10 December 2026. Official releases are built with `npm run release`, which records a fingerprint of the app's inlined styles and scripts. When that code no longer matches, or for an ordinary build, the footer and Help show “Custom version, based on Tablemates x.y.z” and link to the README's Custom versions section; the handover prompt asks assistants to build on custom copies, and the in-app copy adds a note naming the base version. No network access is involved. All 50 tests (one new), syntax checks and both build modes pass. In desktop Chrome: the official build showed the plain version; the same build with one CSS value edited, and an ordinary build, showed the custom label, link, Help line and prompt note. Page-text-only edits are not detected, and the label is not tamper-proof. Safari, Firefox and physical devices were not checked.
+
 ## Version 0.4.22 — Save window for class files
 
 Checked 10 December 2026. In Chrome and Edge, Save class opens the system Save window so teachers can name the class file and choose a folder; cancelling or a failed write leaves the class marked unsaved, and other browsers still download the file. README and quick start describe both. All 49 existing tests, syntax checks and standalone build pass. In desktop Chrome, a stand-in for the Save window confirmed the cancel, successful save (valid class JSON written, warning cleared) and failed-write (error shown, still unsaved) paths and the suggested name and file type. The real Save window was tested by hand on macOS Chrome. Safari and Firefox download fallback and physical devices were not checked.
