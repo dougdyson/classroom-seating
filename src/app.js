@@ -184,6 +184,7 @@ Help me try the result in my browser with fictional data, check the downloadable
   function render() {
     clearGroupGesture();
     $('className').value = state.name;
+    $('fileStatus').classList.toggle('unsaved', !example && dirty);
     $('fileStatus').textContent = example ? 'Fictional example · try a move, or add your class.' : dirty ? 'Unsaved changes · save a class file to keep your work.' : 'Class file ready · changes stay here until you save again.';
     $('undoBtn').disabled = !history.length;
     $('seatingMode').setAttribute('aria-pressed', mode === 'seating'); $('roomMode').setAttribute('aria-pressed', mode === 'room');
