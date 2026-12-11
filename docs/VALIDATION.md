@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.4.21 — undo clears the unsaved warning
+
+Checked 10 December 2026. The app remembers the class as last opened or saved; when the plan matches it again, such as after undoing every change, the header stops showing "Unsaved changes" and leaving the page no longer warns. All 49 existing tests, syntax checks and standalone build pass. In desktop Chrome with fictional data: four changes then four undos returned to the example message without amber; opening a fictional class file, shuffling twice and undoing both returned to "Class file ready", and undoing past the open showed unsaved again; the page then closed without a leave warning after a change and undo. The Save button path (a download) was not exercised in the browser. Safari and physical devices were not checked.
+
 ## Version 0.4.20 — nobody sits alone
 
 Checked 10 December 2026. When seats outnumber students, seating shuffles start from an evenly spread layout and improve it with bounded, rule-checked moves and swaps: nobody alone at a table, tables filled evenly for their size, then gender balance when requested. Pins, keep-apart/together rules and the new-table requirement still come first; activity groups are unchanged. Four new tests (49 in total) cover lone students, even filling with varied partners over 300 seeds, pins, rules, new-table mode, keep-together units and gender balance; three of them fail against 0.4.19. An 800-shuffle stress run over random rooms and class sizes, with and without gender balance, found no avoidable lone students or unneeded empty tables. Fifteen shuffles of the fictional example in the built app in desktop Chrome all gave tables of 3 and 4. Safari, physical devices and real rule-heavy classes were not checked.
