@@ -167,8 +167,8 @@ Help me try the result in my browser with fictional data, check the downloadable
     if (mode === 'room') { $('selectionBar').innerHTML = '<p><b>Make this room yours.</b><small>Drag furniture to move it. Select a table or landmark, then drag a corner handle to resize it. Round tables stay round. Drag individual seats around a table.</small></p>'; return; }
     if (selectedStudent) {
       const pinned = state.pinned.includes(selectedStudent), seated = C.studentSeat(state, selectedStudent);
-      $('selectionBar').innerHTML = `<p><b>${esc(nameOf(selectedStudent))}</b><small>${pinned ? 'Pinned to this seat. Unpin to move.' : 'Green + moves. Blue ↔ swaps. Amber ! needs your confirmation to make a student rule exception.'}</small></p><div class="actions"><button data-action="pin" ${!seated ? 'disabled' : ''}>${pinned ? 'Unpin' : 'Pin seat'}</button><button data-action="unseat" ${!seated || pinned ? 'disabled' : ''}>Unseat</button><button data-action="cancel">Done</button></div>`;
-    } else $('selectionBar').innerHTML = '<p><b>A small change makes a big difference.</b><small>Tap a student, then a seat to move or swap. Or press and drag. Green and blue seats follow your rules. Amber ! seats need your confirmation for an exception.</small></p>';
+      $('selectionBar').innerHTML = `<p><b>${esc(nameOf(selectedStudent))}</b><small>${pinned ? 'Pinned to this seat. Unpin to move.' : 'Green + moves. Blue ↔ swaps. Amber needs your confirmation to make a student rule exception.'}</small></p><div class="actions"><button data-action="pin" ${!seated ? 'disabled' : ''}>${pinned ? 'Unpin' : 'Pin seat'}</button><button data-action="unseat" ${!seated || pinned ? 'disabled' : ''}>Unseat</button><button data-action="cancel">Done</button></div>`;
+    } else $('selectionBar').innerHTML = '<p><b>A small change makes a big difference.</b><small>Tap a student, then a seat to move or swap. Or press and drag. Green and blue seats follow your rules. Amber seats need your confirmation for an exception.</small></p>';
   }
   function selectStudent(id) { selectedStudent = id; render(); say(''); }
   function targetSeat(id) {

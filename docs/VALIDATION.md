@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 0.4.7 — clearer amber instructions
+
+Checked 10 December 2026. Removed the standalone exclamation mark after Amber from the selected-student instructions, general seating instructions and Help. Source and built HTML passed headless Chrome text checks for all three places. All 43 existing core tests, syntax checks and the standalone build pass. Seat badges and rule behavior are unchanged.
+
 ## Version 0.4.6 — both names in swap status
 
 Checked 10 December 2026. The seating status names both students after a swap, including teacher-confirmed rule exceptions. All 43 existing core tests, syntax checks and the standalone build pass. Source and built HTML passed headless Chrome checks for the exact Rory/Maya swap message, the Alex/Harper exception message, unchanged empty-seat wording and both completion rings. No domain or storage changes.
