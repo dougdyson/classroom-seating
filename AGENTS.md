@@ -22,5 +22,6 @@ This is a standalone project. Read README.md, docs/REQUIREMENTS.md, and the rele
 - Use a separate copy/branch for a teacher's customization. Inspect current work before retries; reuse existing changes instead of duplicating them. Never publish or push their changes without instruction.
 - Preserve Apache-2.0 and copyright notices. Do not copy competitor code, logos, or assets.
 - Node 20+: `npm test`, `npm run check`, `npm run build`. No dependency installation is required.
+- Official releases use `npm run release`, which fingerprints the inlined code so the footer shows the plain version. `npm run build` and any later edit show “Custom version, based on Tablemates x.y.z”; this is a label, not a lock.
 - Build creates `dist/Tablemates.html`. Edit sources, not just this generated file. Verify both source and generated app with fictional data. Check save/reopen, moves/swaps, impossible rules, new-table shuffles, room editing, touch fallback and printing as applicable.
 - Report actual checks, device/browser coverage, changed files, and limitations. A Node test passing does not prove iPad or Safari compatibility.

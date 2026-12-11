@@ -159,3 +159,4 @@ test('all landmark kinds resize and round-trip without changing kind, label or c
     assert.deepEqual(C.validate(JSON.parse(JSON.stringify(s))),s);
   }
 });
+test('release fingerprint is stable and changes when the code changes',()=>{const code='body{color:red}\n<script>app()</script>';assert.equal(C.fingerprint(code),C.fingerprint(code));assert.match(C.fingerprint(code),/^[0-9a-f]{14}$/);assert.notEqual(C.fingerprint(code),C.fingerprint(code.replace('red','blue')));assert.notEqual(C.fingerprint(code),C.fingerprint(code+' '));});

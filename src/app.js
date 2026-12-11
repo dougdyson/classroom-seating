@@ -22,8 +22,25 @@ The app must run locally on Windows and macOS without accounts, a server, extern
 
 Source: src/core.js holds validation, import, move/swap and shuffle logic; src/app.js is the interface; src/styles.css is presentation; index.html is the shell. npm test checks core behavior; npm run check checks syntax; npm run build creates dist/Tablemates.html, a single-file offline app. Node is needed for development commands, not for teachers running the downloaded HTML. If you cannot run a check, say so; do not claim it passed. Changes must preserve unique student assignments, seat capacity and pins. Keep-apart and keep-together exceptions require explicit confirmation for each manual move or swap, remain visibly flagged, and never remove the saved rules. Shuffles and generated groups must still obey every saved student rule. Activity-group placements stay separate from seating. Gender labels are optional and never inferred; balancing is best effort and cannot override hard rules or pins. “New table” means different from the arrangement immediately before a shuffle. No silent rule relaxation or partial failed shuffle.
 
+If the app footer or this prompt says “Custom version”, this copy has already been changed. Ask what was changed and build on it. Do not suggest downloading a newer official version unless I ask; if I want one, explain that a fresh download replaces my changes, and help me make them again one at a time.
+
 Help me try the result in my browser with fictional data, check the downloadable offline version, and learn how to undo the change. Finish with the changed files, checks actually performed, any limitations, and clear steps to open and save the working version. Success means both a working customization and a positive first learning experience.`;
-  $('handover').value = prompt;
+  // Customized copies are labelled, not locked. Official releases carry a fingerprint of their
+  // own styles and scripts (see scripts/build.mjs); any other build or edit reads as custom.
+  const versionLink = document.querySelector('footer a'), baseVersion = (versionLink?.textContent.match(/\d+\.\d+\.\d+/) || ['unknown'])[0];
+  const buildMark = document.querySelector('meta[name="tablemates-build"]')?.content || 'custom';
+  const officialCopy = buildMark === 'official:' + C.fingerprint([...document.querySelectorAll('style[data-tm], script[data-tm]')].map(e => e.textContent).join('\n'));
+  const customLabel = `Custom version, based on Tablemates ${baseVersion}`;
+  if (!officialCopy && versionLink) {
+    versionLink.href = 'https://github.com/dougdyson/classroom-seating#custom-versions';
+    versionLink.setAttribute('aria-label', `${customLabel}. About custom versions on GitHub (opens in a new tab)`);
+    versionLink.parentElement.firstChild.textContent = 'You are using a ';
+    versionLink.textContent = customLabel.charAt(0).toLowerCase() + customLabel.slice(1);
+    const hint = [...document.querySelectorAll('#helpDialog .hint')].find(p => p.textContent.startsWith('Tablemates '));
+    if (hint) hint.firstChild.textContent = hint.firstChild.textContent.replace(/^Tablemates \S+/, customLabel);
+  }
+  const handoverText = officialCopy ? prompt : `${prompt}\n\nNote: this copy’s footer says “${customLabel}”. It has already been customized.`;
+  $('handover').value = handoverText;
   const nameOf = id => state.students.find(s => s.id === id)?.name || 'Student';
   const objectOf = id => [...state.tables, ...state.landmarks].find(o => o.id === id);
   const isTable = o => !!o?.seats;
@@ -559,7 +576,7 @@ Help me try the result in my browser with fictional data, check the downloadable
   $('newBtn').onclick = () => { if (!confirm('Start an empty class? Save your current class first if you want to keep it. You can also Undo.')) return; remember(); state={format:'tablemates',version:2,name:'New classroom',students:[],tables:[],landmarks:[],assignments:{},pinned:[],apart:[],together:[],balanceGender:false,grouping:C.emptyGrouping()}; setMode('room'); say('Start by adding a table or room landmark.'); };
   $('printBtn').onclick = () => { const errors = mode==='groups'?C.groupErrors(state,state.grouping.groups,{complete:true}):C.placementErrors(state,state.assignments,{complete:true}); if(errors.length && !confirm(`This is an incomplete or conflicting draft: ${errors[0]} Print it anyway?`)) return; clearSelection(); render(); window.print(); };
   $('helpBtn').onclick = () => $('helpDialog').showModal();
-  $('copyPromptBtn').onclick = async () => { const area=$('handover'); try { await navigator.clipboard.writeText(prompt); $('copyStatus').textContent='Copied. Paste into Copilot and press Enter; it will ask the first question.'; } catch { area.focus(); area.select(); const copied=document.execCommand('copy'); $('copyStatus').textContent=copied?'Copied. Paste into Copilot and press Enter.':'Prompt selected. Press Ctrl+C (Windows) or Command+C (Mac) to copy.'; } };
+  $('copyPromptBtn').onclick = async () => { const area=$('handover'); try { await navigator.clipboard.writeText(handoverText); $('copyStatus').textContent='Copied. Paste into Copilot and press Enter; it will ask the first question.'; } catch { area.focus(); area.select(); const copied=document.execCommand('copy'); $('copyStatus').textContent=copied?'Copied. Paste into Copilot and press Enter.':'Prompt selected. Press Ctrl+C (Windows) or Command+C (Mac) to copy.'; } };
   $('importRosterBtn').onclick = () => $('rosterFile').click();
   $('rosterFile').onchange = async e => { const f=e.target.files[0];e.target.value='';if(!f)return; if(f.size>200000) { $('rosterError').textContent='Use a roster file under 200 KB.';return; } $('rosterText').value=await f.text(); $('rosterError').textContent='Review the names, then choose Add or Replace.'; };
   $('appendRosterBtn').onclick = () => acceptRoster(false); $('replaceRosterBtn').onclick = () => acceptRoster(true);

@@ -71,6 +71,10 @@ Tablemates does not update automatically. Refreshing the app opens the same down
 
 If you put the updated app in a different folder, or your bookmark or shortcut still opens the old copy, create a new one using [Keep it handy](#keep-it-handy).
 
+### Custom versions
+
+If the bottom of your app says **Custom version, based on Tablemates 0.4.x**, your copy has been changed, usually by you and an AI assistant. It keeps working and still opens your class files, so you can keep using it. Downloading a new version replaces the app file, which would remove your changes. If you want something from a newer version, download it and ask your assistant to make your changes again, using the customization prompt in **Help & customize**. The label is a helpful note, not a lock.
+
 **For this update:** earlier class files open in Tablemates 0.4.22. Newly saved files include the added rules and activity groups and need 0.4.0 or later. Ask co-teachers to update their app before opening a new file you share.
 
 ## Customize the app with your own changes
@@ -98,6 +102,8 @@ Work on my own copy or branch and keep an unchanged working backup. Check whethe
 The app must run locally on Windows and macOS without accounts, a server, external scripts, telemetry or runtime AI. Do not add hosting, syncing, attendance, paid services or dependencies without explaining the implications and getting agreement. Never ask me to paste student names, class files, seating rules about real children, credentials or other private data into this chat or a public repository. Use fictional students for every example and test.
 
 Source: src/core.js holds validation, import, move/swap and shuffle logic; src/app.js is the interface; src/styles.css is presentation; index.html is the shell. npm test checks core behavior; npm run check checks syntax; npm run build creates dist/Tablemates.html, a single-file offline app. Node is needed for development commands, not for teachers running the downloaded HTML. If you cannot run a check, say so; do not claim it passed. Changes must preserve unique student assignments, seat capacity and pins. Keep-apart and keep-together exceptions require explicit confirmation for each manual move or swap, remain visibly flagged, and never remove the saved rules. Shuffles and generated groups must still obey every saved student rule. Activity-group placements stay separate from seating. Gender labels are optional and never inferred; balancing is best effort and cannot override hard rules or pins. “New table” means different from the arrangement immediately before a shuffle. No silent rule relaxation or partial failed shuffle.
+
+If the app footer or this prompt says “Custom version”, this copy has already been changed. Ask what was changed and build on it. Do not suggest downloading a newer official version unless I ask; if I want one, explain that a fresh download replaces my changes, and help me make them again one at a time.
 
 Help me try the result in my browser with fictional data, check the downloadable offline version, and learn how to undo the change. Finish with the changed files, checks actually performed, any limitations, and clear steps to open and save the working version. Success means both a working customization and a positive first learning experience.
 ```

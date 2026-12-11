@@ -329,7 +329,16 @@
     fraction = clamp(fraction, 0, 1);
     return { x: clamp(table.x + worldX * fraction, 0, 1200), y: clamp(table.y + worldY * fraction, 0, 850), w: table.w + (w - table.w) * fraction, h: table.h + (h - table.h) * fraction };
   }
-  const api = { clone, uid, seatList, studentSeat, tableForSeat, makeSeats, makeTable, demo, placementErrors, move, shuffle, validate, parseRoster, seatPosition, seatDropTarget, resizeFurniture, resizeTable: resizeFurniture, emptyGrouping, ruleErrors, balanceReport, groupLocations, groupErrors, makeGroups, moveGroup };
+  // Release fingerprint: a short non-cryptographic hash (cyrb53) of the app's own code.
+  // A label, not a lock: it only tells teachers whether this copy has been customized.
+  function fingerprint(text) {
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < text.length; i++) { const ch = text.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, '0');
+  }
+  const api = { fingerprint, clone, uid, seatList, studentSeat, tableForSeat, makeSeats, makeTable, demo, placementErrors, move, shuffle, validate, parseRoster, seatPosition, seatDropTarget, resizeFurniture, resizeTable: resizeFurniture, emptyGrouping, ruleErrors, balanceReport, groupLocations, groupErrors, makeGroups, moveGroup };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Tablemates = api;
 })(globalThis);
