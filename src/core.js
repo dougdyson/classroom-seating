@@ -99,7 +99,7 @@
     return [...units.values()];
   }
   // Assign connected keep-together units to containers before choosing individual seats.
-  function allocate(state, containers, { fixed = new Map(), previous = new Map(), newTable = false, balanceGender = false, spread = false, maxNodes = 160000, random = Math.random } = {}) {
+  function allocate(state, containers, { fixed = new Map(), previous = new Map(), newTable = false, balanceGender = false, spread = false, even = false, maxNodes = 160000, random = Math.random } = {}) {
     const units = togetherUnits(state), unitFor = new Map(), capacity = new Map(containers.map(c => [c.id, c.capacity]));
     units.forEach((u,i) => u.forEach(id => unitFor.set(id,i)));
     const edges = units.map(() => new Set());
@@ -129,8 +129,9 @@
         if (!options || next.length<options.length || next.length===options.length && units[i].length>units[chosen].length) {chosen=i;options=next;}
       }
       randomized(options);
-      if (spread && !balanceGender) options.sort((a,b)=>counts.get(a.id)-counts.get(b.id));
-      if (balanceGender) {
+      if (even) options.sort((a,b)=>counts.get(a.id)/a.capacity-counts.get(b.id)/b.capacity);
+      else if (spread && !balanceGender) options.sort((a,b)=>counts.get(a.id)-counts.get(b.id));
+      if (balanceGender && !even) {
         const scores = new Map(options.map(c => {assigned.set(chosen,c.id);const score=balanceReport(state,locations()).score;assigned.delete(chosen);return [c.id,score];}));
         options.sort((a,b) => scores.get(a.id)-scores.get(b.id) || counts.get(a.id)/a.capacity-counts.get(b.id)/b.capacity);
       }
@@ -144,10 +145,14 @@
     }
     if (!solve(units.map((_,i)=>i))) return {ok:false,reason:limited ? 'The search reached its limit. No changes were made. Try again or simplify the rules; this does not prove the arrangement is impossible.' : 'These rules and table capacities cannot all be satisfied. Add seats, change a rule, or turn off the new-table option. Your current arrangement is unchanged.'};
     // Bounded improvement only: accept valid, strictly better unit moves/swaps.
-    // Never trade a hard rule or pin for gender balance, and never claim optimality.
-    if (balanceGender) {
-      let score=balanceReport(state,locations()).score, attempts=0, improved=true;
-      while(improved && attempts<6000 && score>1e-9) {
+    // Never trade a hard rule or pin for a preference, and never claim optimality.
+    // Seating preferences, in order: nobody alone at a table, tables filled
+    // evenly for their size, then gender balance (when requested).
+    if (balanceGender || even) {
+      const key=()=>{const k=even?[[...counts.values()].filter(n=>n===1).length,containers.reduce((t,c)=>t+counts.get(c.id)**2/c.capacity,0)]:[];if(balanceGender)k.push(balanceReport(state,locations()).score);return k;};
+      const better=(a,b)=>{for(let i=0;i<a.length;i++){if(a[i]<b[i]-1e-9)return true;if(a[i]>b[i]+1e-9)return false;}return false;};
+      let score=key(), attempts=0, improved=true;
+      while(improved && attempts<6000 && (even || score[score.length-1]>1e-9)) {
         improved=false;
         for(const i of randomized(units.map((_,i)=>i))) {
           for(const target of randomized(containers.slice())) {
@@ -157,13 +162,16 @@
             for(const j of partners) {
               if(++attempts>6000)break;
               const a=units[i].length,b=j===null?0:units[j].length;
+              if(a===b&&j!==null&&!balanceGender)continue;
               if(counts.get(to)+a-b>capacity.get(to)||counts.get(from)-a+b>capacity.get(from))continue;
               assigned.delete(i);if(j!==null)assigned.delete(j);
               const valid=allowed(i,to)&&(j===null||allowed(j,from));
               assigned.set(i,to);if(j!==null)assigned.set(j,from);
-              const next=valid?balanceReport(state,locations()).score:Infinity;
-              if(next<score-1e-9){counts.set(from,counts.get(from)-a+b);counts.set(to,counts.get(to)+a-b);score=next;improved=true;break;}
+              counts.set(from,counts.get(from)-a+b);counts.set(to,counts.get(to)+a-b);
+              const next=valid?key():null;
+              if(next&&better(next,score)){score=next;improved=true;break;}
               assigned.set(i,from);if(j!==null)assigned.set(j,to);
+              counts.set(from,counts.get(from)+a-b);counts.set(to,counts.get(to)-a+b);
             }
             if(improved||attempts>6000)break;
           }
@@ -180,7 +188,7 @@
     const previous=new Map(Object.entries(state.assignments).map(([k,v])=>[v,byId.get(k)?.tableId])), fixed=new Map(), assignments={};
     for(const id of state.pinned){const k=studentSeat(state,id);if(!k||!byId.has(k))return {ok:false,reason:'A pinned student has no seat. Unpin them first.'};if(newTable)return {ok:false,reason:'Unpin students before requiring everyone to change tables, or turn off “New table for everyone”.'};fixed.set(id,byId.get(k).tableId);assignments[k]=id;}
     if(placementErrors(state,assignments).length)return {ok:false,reason:'Pinned seats conflict with a keep-apart or keep-together rule. Unpin a student or edit the rule.'};
-    const result=allocate(state,state.tables.map(t=>({id:t.id,capacity:t.seats.length})),{fixed,previous,newTable,balanceGender,maxNodes,random});
+    const result=allocate(state,state.tables.map(t=>({id:t.id,capacity:t.seats.length})),{fixed,previous,newTable,balanceGender,even:true,maxNodes,random});
     if(!result.ok)return result;
     for(const t of state.tables){const available=t.seats.filter(s=>!assignments[s.id]);for(let i=available.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[available[i],available[j]]=[available[j],available[i]];}const members=state.students.filter(s=>!fixed.has(s.id)&&result.locations.get(s.id)===t.id);members.forEach((s,i)=>{assignments[available[i].id]=s.id;});}
     return {ok:true,assignments,nodes:result.nodes,balance:balanceReport(state,result.locations)};
